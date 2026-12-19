@@ -525,6 +525,7 @@
     const state = {
       isSampleMode: false,
       realData: null,
+      slidesManifest: null,
       loadError: null,
       indicators: DEFAULT_INDICATORS.slice(),
       records: [],
@@ -532,6 +533,7 @@
       slides: [],
       slideIndex: 0
     };
+    const MANIFEST_URL = "../../data/slides_manifest.json";
 
     // DOM 참조
     const statusBadge = document.getElementById("statusBadge");
@@ -794,7 +796,34 @@
         : DEFAULT_INDICATORS;
 
       state.indicators = indicators.slice();
-      state.records = source ? normalizeRecords(source.records) : [];
+      if (state.isSampleMode) {
+        state.records = source ? normalizeRecords(source.records) : [];
+      } else {
+        const recordByDate = new Map();
+        const manifestDates = (state.slidesManifest && state.slidesManifest.dates && typeof state.slidesManifest.dates === "object")
+          ? state.slidesManifest.dates
+          : {};
+        normalizeRecords(source ? source.records : []).forEach((rec) => {
+          const merged = Object.assign({}, rec);
+          if (Array.isArray(manifestDates[rec.date]) && manifestDates[rec.date].length > 0) {
+            merged.slides = manifestDates[rec.date].slice();
+          }
+          recordByDate.set(rec.date, merged);
+        });
+        Object.keys(manifestDates).forEach((date) => {
+          if (!recordByDate.has(date) && Array.isArray(manifestDates[date]) && manifestDates[date].length > 0) {
+            recordByDate.set(date, {
+              date,
+              note: "슬라이드 아카이브 (해당 날짜 지표 결측)",
+              metrics: {},
+              flags: {},
+              slides: manifestDates[date].slice()
+            });
+          }
+        });
+        state.records = Array.from(recordByDate.values())
+          .sort((a, b) => b.date.localeCompare(a.date));
+      }
       toggleSampleBtn.textContent = state.isSampleMode ? "실데이터로 복귀" : "샘플 미리보기";
 
       if (state.isSampleMode) {
@@ -817,14 +846,21 @@
 
     async function loadRealData() {
       try {
-        const res = await fetch(DATA_URL, { cache: "no-store" });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+        const [dataRes, manifestRes] = await Promise.all([
+          fetch(DATA_URL, { cache: "no-store" }),
+          fetch(MANIFEST_URL, { cache: "no-store" }).catch(() => null)
+        ]);
+        if (!dataRes.ok) {
+          throw new Error(`HTTP ${dataRes.status}`);
         }
-        state.realData = await res.json();
+        state.realData = await dataRes.json();
+        state.slidesManifest = (manifestRes && manifestRes.ok)
+          ? await manifestRes.json().catch(() => null)
+          : null;
         state.loadError = null;
       } catch (err) {
         state.realData = null;
+        state.slidesManifest = null;
         state.loadError =
           `data/macro_history.json을 불러오지 못했습니다(${err.message}). ` +
           `start_dashboard.bat 실행 후 http://localhost:8000/dashboard/current/ 로 접속해 확인하세요.`;

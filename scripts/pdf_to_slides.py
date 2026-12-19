@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import re
 import shutil
 import sys
@@ -22,9 +24,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 INBOX_DIR = PROJECT_ROOT / "inbox"
 ARCHIVE_DIR = PROJECT_ROOT / "archive"
 ARCHIVE_PDF_DIR = PROJECT_ROOT / "archive_pdf"
+MANIFEST_FILE = PROJECT_ROOT / "data" / "slides_manifest.json"
 LOG_FILE = PROJECT_ROOT / "logs" / "pdf_sync.log"
 
 DATE_PATTERN = re.compile(r"(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)")
+DIR_DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 YEAR_PATTERN = re.compile(r"(?<!\d)((?:19|20)\d{2})(?!\d)")
 SLIDE_NAME_PATTERN = re.compile(r"^slide_(\d{2,})\.png$", re.IGNORECASE)
 INSTALL_HINT = r".\.venv\Scripts\python.exe -m pip install pymupdf"
@@ -209,10 +213,39 @@ def convert_single_pdf(fitz_mod, pdf_path: Path, dpi: int) -> str:
     return "converted"
 
 
+def update_slides_manifest(archive_dir: Path = ARCHIVE_DIR, manifest_file: Path = MANIFEST_FILE) -> int:
+    """archive/ 아래 YYYY-MM-DD/slides/slide_*.png 목록을 스캔해 slides_manifest.json을 원자적 갱신한다."""
+    dates_map: dict[str, list[str]] = {}
+    if archive_dir.exists():
+        date_dirs = sorted(
+            (p for p in archive_dir.iterdir() if p.is_dir() and DIR_DATE_PATTERN.match(p.name)),
+            key=lambda p: p.name,
+        )
+        for date_dir in date_dirs:
+            slides_dir = date_dir / "slides"
+            slides = [p.name for p in list_existing_slides(slides_dir)]
+            if slides:
+                dates_map[date_dir.name] = slides
+
+    payload = json.dumps({"dates": dates_map}, ensure_ascii=False, indent=2) + "\n"
+    try:
+        manifest_file.parent.mkdir(parents=True, exist_ok=True)
+        tmp_file = manifest_file.with_suffix(".json.tmp")
+        tmp_file.write_text(payload, encoding="utf-8")
+        os.replace(tmp_file, manifest_file)
+    except OSError as exc:
+        log_message("오류", f"slides_manifest.json 갱신 실패 ({manifest_file}): {type(exc).__name__}: {exc}")
+        return -1
+
+    log_message("정보", f"slides_manifest.json 갱신 완료: 날짜={len(dates_map)}건 ({manifest_file.relative_to(PROJECT_ROOT) if manifest_file.is_relative_to(PROJECT_ROOT) else manifest_file})")
+    return len(dates_map)
+
+
 def scan_once(fitz_mod, dpi: int) -> int:
-    """inbox 폴더의 PDF를 1회 스캔해 처리한다. 오류가 1건 이상이면 1, 아니면 0을 반환한다."""
+    """inbox 폴더의 PDF를 1회 스캔해 처리하고 항상 slides_manifest.json을 최신화한다."""
     if not INBOX_DIR.exists():
         log_message("오류", f"inbox 폴더가 존재하지 않습니다: {INBOX_DIR}")
+        update_slides_manifest()
         return 1
 
     try:
@@ -222,13 +255,16 @@ def scan_once(fitz_mod, dpi: int) -> int:
         )
     except PermissionError as exc:
         log_message("오류", f"inbox 폴더 접근 권한 오류 ({INBOX_DIR}): {exc}")
+        update_slides_manifest()
         return 1
     except OSError as exc:
         log_message("오류", f"inbox 폴더 조회 실패 ({INBOX_DIR}): {type(exc).__name__}: {exc}")
+        update_slides_manifest()
         return 1
 
     if not pdf_files:
         log_message("정보", "스캔 완료: inbox 폴더에 처리할 PDF가 없습니다.")
+        update_slides_manifest()
         return 0
 
     converted = 0
@@ -243,6 +279,7 @@ def scan_once(fitz_mod, dpi: int) -> int:
         else:
             errors += 1
 
+    update_slides_manifest()
     log_message("정보", f"스캔 결과: 변환={converted}, 스킵={skipped}, 오류={errors}")
     return 1 if errors > 0 else 0
 
