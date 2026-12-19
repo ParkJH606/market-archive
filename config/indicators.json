@@ -1,0 +1,131 @@
+{
+  "schema_version": "0.1",
+  "timezone": "Asia/Seoul",
+  "schedule_kst": "06:00",
+  "note": "티커·단위·그룹·급변 임계치 설정 파일. US2Y(2YY=F)와 MOVE(^MOVE)는 환경에 따라 결측 가능성이 있어 실측 검증이 필요합니다.",
+  "indicators": [
+    {
+      "code": "US10Y",
+      "label": "미국채 10년",
+      "group": "rate",
+      "unit": "%",
+      "ticker": "^TNX",
+      "fred_series": "DGS10",
+      "threshold_type": "abs_pp",
+      "spike_threshold": 0.15,
+      "decimals": 3
+    },
+    {
+      "code": "US2Y",
+      "label": "미국채 2년",
+      "group": "rate",
+      "unit": "%",
+      "ticker": "2YY=F",
+      "fred_series": "DGS2",
+      "threshold_type": "abs_pp",
+      "spike_threshold": 0.15,
+      "decimals": 3
+    },
+    {
+      "code": "DXY",
+      "label": "달러 인덱스",
+      "group": "fx",
+      "unit": "pt",
+      "ticker": "DX-Y.NYB",
+      "threshold_type": "pct",
+      "spike_threshold": 3.0,
+      "decimals": 2
+    },
+    {
+      "code": "USDKRW",
+      "label": "원/달러 환율",
+      "group": "fx",
+      "unit": "원",
+      "ticker": "KRW=X",
+      "threshold_type": "pct",
+      "spike_threshold": 1.2,
+      "decimals": 2
+    },
+    {
+      "code": "VIX",
+      "label": "VIX 변동성",
+      "group": "volatility",
+      "unit": "pt",
+      "ticker": "^VIX",
+      "threshold_type": "pct",
+      "spike_threshold": 15.0,
+      "decimals": 2
+    },
+    {
+      "code": "MOVE",
+      "label": "MOVE 채권변동성",
+      "group": "volatility",
+      "unit": "pt",
+      "ticker": "^MOVE",
+      "threshold_type": "pct",
+      "spike_threshold": 15.0,
+      "decimals": 2
+    },
+    {
+      "code": "WTI",
+      "label": "WTI 유가",
+      "group": "commodity",
+      "unit": "USD",
+      "ticker": "CL=F",
+      "threshold_type": "pct",
+      "spike_threshold": 3.0,
+      "decimals": 2
+    },
+    {
+      "code": "GOLD",
+      "label": "금",
+      "group": "commodity",
+      "unit": "USD",
+      "ticker": "GC=F",
+      "threshold_type": "pct",
+      "spike_threshold": 3.0,
+      "decimals": 2
+    },
+    {
+      "code": "BTC",
+      "label": "비트코인",
+      "group": "crypto",
+      "unit": "USD",
+      "ticker": "BTC-USD",
+      "market": "24/7",
+      "threshold_type": "pct",
+      "spike_threshold": 3.0,
+      "decimals": 2
+    },
+    {
+      "code": "SPX",
+      "label": "S&P 500",
+      "group": "index",
+      "unit": "pt",
+      "ticker": "^GSPC",
+      "threshold_type": "pct",
+      "spike_threshold": 3.0,
+      "decimals": 2
+    },
+    {
+      "code": "NASDAQ",
+      "label": "나스닥",
+      "group": "index",
+      "unit": "pt",
+      "ticker": "^IXIC",
+      "threshold_type": "pct",
+      "spike_threshold": 3.0,
+      "decimals": 2
+    },
+    {
+      "code": "KOSPI",
+      "label": "코스피",
+      "group": "index",
+      "unit": "pt",
+      "ticker": "^KS11",
+      "threshold_type": "pct",
+      "spike_threshold": 3.0,
+      "decimals": 2
+    }
+  ]
+}

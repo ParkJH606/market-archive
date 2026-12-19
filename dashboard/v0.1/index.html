@@ -1,1 +1,909 @@
-﻿<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>MarketArchive v0.1</title></head><body><h1>MarketArchive v0.1 준비 완료</h1></body></html>
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketArchive v0.1</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #d8dee6;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px 8px 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    /* 상단 헤더 */
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .badge.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .notice {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .notice.warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+      color: var(--warn-text);
+    }
+
+    .notice.err {
+      background: var(--err-bg);
+      border-color: #fca5a5;
+      color: var(--err-text);
+    }
+
+    /* 날짜 선택 바 */
+    .date-controls {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 56px 1fr 56px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mode-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    select,
+    button {
+      font: inherit;
+      color: var(--text);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      min-height: 48px;
+    }
+
+    select {
+      width: 100%;
+      padding: 0 12px;
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    button {
+      padding: 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:active:not(:disabled) {
+      background: #e5e7eb;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: #1e40af;
+    }
+
+    .btn-subtle {
+      min-height: 44px;
+      font-size: 14px;
+      padding: 0 12px;
+    }
+
+    /* 섹션 제목 */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .meta {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* 시황 슬라이드 뷰어: 모바일 넓은 가로 폭 확보 */
+    .slide-panel {
+      padding: 10px 6px 12px;
+    }
+
+    .slide-panel .section-head,
+    .slide-panel .slide-nav {
+      padding: 0 6px;
+    }
+
+    .slide-stage {
+      width: 100%;
+      min-height: 220px;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .slide-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 75vh;
+      object-fit: contain;
+      background: #0f172a;
+    }
+
+    .slide-placeholder {
+      width: 100%;
+      padding: 36px 16px;
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .slide-nav {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .slide-counter {
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      min-width: 72px;
+      color: var(--text);
+    }
+
+    /* 기본 지표 카드 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 86px;
+    }
+
+    .metric-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .metric-code {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+
+    .metric-value.missing {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .metric-flag {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 2px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    /* 태블릿/PC 반응형 */
+    @media (min-width: 640px) {
+      body {
+        padding: 16px 16px 40px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .slide-panel {
+        padding: 16px;
+      }
+
+      .slide-panel .section-head,
+      .slide-panel .slide-nav {
+        padding: 0;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .metrics-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 상단 헤더 및 날짜 선택 -->
+    <section class="panel" aria-label="날짜 선택">
+      <div class="header-top">
+        <h1>MarketArchive v0.1</h1>
+        <span id="statusBadge" class="badge">불러오는 중</span>
+      </div>
+
+      <div class="date-controls">
+        <button id="prevDateBtn" type="button" aria-label="이전 날짜">&lt;</button>
+        <select id="dateSelect" aria-label="조회 날짜 선택">
+          <option value="">날짜 없음</option>
+        </select>
+        <button id="nextDateBtn" type="button" aria-label="다음 날짜">&gt;</button>
+      </div>
+
+      <div class="mode-row">
+        <span id="recordNote" class="meta">데이터 파일: data/macro_history.json</span>
+        <button id="toggleSampleBtn" type="button" class="btn-subtle">샘플 미리보기</button>
+      </div>
+
+      <p id="noticeBox" class="notice" hidden></p>
+    </section>
+
+    <!-- 시황 슬라이드 뷰어 -->
+    <section class="panel slide-panel" aria-label="시황 슬라이드 뷰어">
+      <div class="section-head">
+        <h2>시황 슬라이드</h2>
+        <span id="slideFileMeta" class="meta">-</span>
+      </div>
+
+      <div id="slideStage" class="slide-stage">
+        <div class="slide-placeholder">표시할 슬라이드가 없습니다.</div>
+      </div>
+
+      <div class="slide-nav">
+        <button id="prevSlideBtn" type="button">이전 장</button>
+        <span id="slideCounter" class="slide-counter">0 / 0</span>
+        <button id="nextSlideBtn" type="button">다음 장</button>
+      </div>
+    </section>
+
+    <!-- 기본 지표 카드 -->
+    <section class="panel" aria-label="기본 지표 카드">
+      <div class="section-head">
+        <h2>기본 거시 지표</h2>
+        <span id="metricsMeta" class="meta">12종</span>
+      </div>
+      <div id="metricsGrid" class="metrics-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    // v0.1 기본 12종 지표 메타 정보
+    const DEFAULT_INDICATORS = [
+      "US10Y", "US2Y", "DXY", "USDKRW",
+      "VIX", "MOVE", "WTI", "GOLD",
+      "COPPER", "SPX", "NASDAQ", "KOSPI"
+    ];
+
+    const INDICATOR_LABELS = {
+      US10Y: "미국채 10년",
+      US2Y: "미국채 2년",
+      DXY: "달러 인덱스",
+      USDKRW: "원/달러 환율",
+      VIX: "VIX 변동성",
+      MOVE: "MOVE 채권변동성",
+      WTI: "WTI 유가",
+      GOLD: "금",
+      COPPER: "구리",
+      SPX: "S&P 500",
+      NASDAQ: "나스닥",
+      KOSPI: "코스피"
+    };
+
+    const DATA_URL = "../../data/macro_history.json";
+    const ARCHIVE_BASE = "../../archive";
+    const MAX_SLIDE_PROBE = 50;
+
+    // 메모리 전용 샘플 미리보기 데이터 (파일을 수정하지 않음)
+    function createSampleSvg(title, subtitle, lines, accent) {
+      const lineTags = lines.map((text, idx) =>
+        `<text x="64" y="${300 + idx * 54}" font-family="Malgun Gothic, sans-serif" font-size="32" fill="#1e293b">${text}</text>`
+      ).join("");
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720">` +
+        `<rect width="1200" height="720" fill="#ffffff"/>` +
+        `<rect width="1200" height="16" fill="${accent}"/>` +
+        `<text x="64" y="120" font-family="Malgun Gothic, sans-serif" font-size="48" font-weight="700" fill="#0f172a">${title}</text>` +
+        `<text x="64" y="180" font-family="Malgun Gothic, sans-serif" font-size="28" fill="#475569">${subtitle}</text>` +
+        `<line x1="64" y1="220" x2="1136" y2="220" stroke="#cbd5e1" stroke-width="3"/>` +
+        lineTags +
+        `<text x="64" y="655" font-family="Malgun Gothic, sans-serif" font-size="22" fill="#64748b">메모리 전용 샘플 미리보기 (실제 archive 파일 없음)</text>` +
+        `</svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const SAMPLE_DATA = {
+      schema_version: "0.1",
+      indicators: DEFAULT_INDICATORS,
+      records: [
+        {
+          date: "2026-12-18",
+          note: "샘플 검증용 기록 (실제 데이터 아님)",
+          metrics: {
+            US10Y: 4.18, US2Y: 3.92, DXY: 103.4, USDKRW: 1385.5,
+            VIX: 15.2, MOVE: 94.8, WTI: 71.4, GOLD: 2640.0,
+            COPPER: 4.21, SPX: 5980.5, NASDAQ: 19420.3, KOSPI: 2510.2
+          },
+          flags: { MOVE: "샘플 표기" },
+          sampleSlides: [
+            {
+              name: "slide_01.png (샘플)",
+              src: createSampleSvg(
+                "2026-12-18 시황 요약 (1/2)",
+                "archive/2026-12-18/slides/slide_01.png 위치 대응",
+                [
+                  "• 모바일 넓은 가로 폭 및 큰 글씨 표시 확인",
+                  "• 좌/우 버튼 또는 터치 스와이프로 슬라이드 이동",
+                  "• 하단 12종 기본 거시 지표 카드 렌더링 확인"
+                ],
+                "#1d4ed8"
+              )
+            },
+            {
+              name: "slide_02.png (샘플)",
+              src: createSampleSvg(
+                "2026-12-18 시황 요약 (2/2)",
+                "archive/2026-12-18/slides/slide_02.png 위치 대응",
+                [
+                  "• 두 번째 슬라이드 전환 동작 확인",
+                  "• 날짜 선택기로 2026-12-17 전환 시 결측(null) 표시 확인",
+                  "• 검증 후 실제 파일이 있으면 샘플 모드를 꺼서 사용"
+                ],
+                "#0f766e"
+              )
+            }
+          ]
+        },
+        {
+          date: "2026-12-17",
+          note: "샘플 결측 확인용 기록 (일부 지표 null)",
+          metrics: {
+            US10Y: 4.22, US2Y: 3.95, DXY: 103.9, USDKRW: null,
+            VIX: 16.0, MOVE: null, WTI: 70.8, GOLD: 2628.5,
+            COPPER: 4.18, SPX: 5945.0, NASDAQ: 19280.1, KOSPI: null
+          },
+          flags: {},
+          sampleSlides: [
+            {
+              name: "slide_01.png (샘플)",
+              src: createSampleSvg(
+                "2026-12-17 결측 테스트 (1/1)",
+                "USDKRW, MOVE, KOSPI 값이 null일 때 '결측' 표시 확인",
+                [
+                  "• 누락 값은 0으로 채우지 않고 '결측'으로 표시",
+                  "• 이전/다음 날짜 버튼 전환 확인"
+                ],
+                "#b45309"
+              )
+            }
+          ]
+        }
+      ]
+    };
+
+    const state = {
+      isSampleMode: false,
+      realData: null,
+      loadError: null,
+      indicators: DEFAULT_INDICATORS.slice(),
+      records: [],
+      selectedDate: "",
+      slides: [],
+      slideIndex: 0
+    };
+
+    // DOM 참조
+    const statusBadge = document.getElementById("statusBadge");
+    const dateSelect = document.getElementById("dateSelect");
+    const prevDateBtn = document.getElementById("prevDateBtn");
+    const nextDateBtn = document.getElementById("nextDateBtn");
+    const toggleSampleBtn = document.getElementById("toggleSampleBtn");
+    const recordNote = document.getElementById("recordNote");
+    const noticeBox = document.getElementById("noticeBox");
+    const slideStage = document.getElementById("slideStage");
+    const slideFileMeta = document.getElementById("slideFileMeta");
+    const prevSlideBtn = document.getElementById("prevSlideBtn");
+    const nextSlideBtn = document.getElementById("nextSlideBtn");
+    const slideCounter = document.getElementById("slideCounter");
+    const metricsGrid = document.getElementById("metricsGrid");
+    const metricsMeta = document.getElementById("metricsMeta");
+
+    function pad2(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function setBadge(text, type) {
+      statusBadge.textContent = text;
+      statusBadge.className = "badge" + (type ? " " + type : "");
+    }
+
+    function setNotice(text, type) {
+      if (!text) {
+        noticeBox.hidden = true;
+        noticeBox.textContent = "";
+        noticeBox.className = "notice";
+        return;
+      }
+      noticeBox.hidden = false;
+      noticeBox.textContent = text;
+      noticeBox.className = "notice" + (type ? " " + type : "");
+    }
+
+    // 날짜 최신순 정렬
+    function normalizeRecords(rawRecords) {
+      if (!Array.isArray(rawRecords)) return [];
+      return rawRecords
+        .filter((rec) => rec && typeof rec.date === "string" && rec.date.trim() !== "")
+        .slice()
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function getCurrentRecord() {
+      return state.records.find((r) => r.date === state.selectedDate) || null;
+    }
+
+    function getMetricMap(record) {
+      if (!record || typeof record !== "object") return {};
+      if (record.metrics && typeof record.metrics === "object") return record.metrics;
+      if (record.values && typeof record.values === "object") return record.values;
+      return record;
+    }
+
+    function formatValue(val) {
+      if (val === null || val === undefined || val === "") return null;
+      if (typeof val === "number" && Number.isFinite(val)) {
+        return val.toLocaleString("ko-KR", { maximumFractionDigits: 4 });
+      }
+      return String(val);
+    }
+
+    function renderMetrics() {
+      const record = getCurrentRecord();
+      const metricMap = getMetricMap(record);
+      const flagsMap = record && record.flags && typeof record.flags === "object" ? record.flags : {};
+
+      metricsGrid.innerHTML = "";
+      metricsMeta.textContent = `${state.indicators.length}종` + (state.selectedDate ? ` · ${state.selectedDate}` : "");
+
+      state.indicators.forEach((code) => {
+        const card = document.createElement("article");
+        card.className = "metric-card";
+
+        const label = document.createElement("div");
+        label.className = "metric-label";
+        label.textContent = INDICATOR_LABELS[code] || code;
+
+        const codeEl = document.createElement("div");
+        codeEl.className = "metric-code";
+        codeEl.textContent = code;
+
+        const valEl = document.createElement("div");
+        const formatted = formatValue(metricMap[code]);
+        if (formatted === null) {
+          valEl.className = "metric-value missing";
+          valEl.textContent = "결측";
+        } else {
+          valEl.className = "metric-value";
+          valEl.textContent = formatted;
+        }
+
+        card.appendChild(label);
+        card.appendChild(codeEl);
+        card.appendChild(valEl);
+
+        if (flagsMap[code]) {
+          const flagEl = document.createElement("span");
+          flagEl.className = "metric-flag";
+          flagEl.textContent = String(flagsMap[code]);
+          card.appendChild(flagEl);
+        }
+
+        metricsGrid.appendChild(card);
+      });
+    }
+
+    function renderDateControls() {
+      dateSelect.innerHTML = "";
+      if (state.records.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "등록된 날짜 없음";
+        dateSelect.appendChild(opt);
+        dateSelect.disabled = true;
+        prevDateBtn.disabled = true;
+        nextDateBtn.disabled = true;
+        return;
+      }
+
+      state.records.forEach((rec) => {
+        const opt = document.createElement("option");
+        opt.value = rec.date;
+        opt.textContent = rec.date;
+        dateSelect.appendChild(opt);
+      });
+
+      dateSelect.value = state.selectedDate;
+      dateSelect.disabled = false;
+
+      const idx = state.records.findIndex((r) => r.date === state.selectedDate);
+      // 목록이 최신순이므로 '<'(이전 날짜)는 인덱스 증가, '>'(다음 날짜)는 인덱스 감소
+      prevDateBtn.disabled = idx < 0 || idx >= state.records.length - 1;
+      nextDateBtn.disabled = idx <= 0;
+    }
+
+    function renderSlide() {
+      const total = state.slides.length;
+      slideStage.innerHTML = "";
+
+      if (total === 0) {
+        const placeholder = document.createElement("div");
+        placeholder.className = "slide-placeholder";
+        placeholder.textContent = state.selectedDate
+          ? `해당 날짜(${state.selectedDate})의 슬라이드 파일(slide_01.png~)이 없습니다.`
+          : "표시할 슬라이드가 없습니다. 날짜를 선택하거나 샘플 미리보기를 열어 확인하세요.";
+        slideStage.appendChild(placeholder);
+        slideCounter.textContent = "0 / 0";
+        slideFileMeta.textContent = "-";
+        prevSlideBtn.disabled = true;
+        nextSlideBtn.disabled = true;
+        return;
+      }
+
+      if (state.slideIndex < 0) state.slideIndex = 0;
+      if (state.slideIndex >= total) state.slideIndex = total - 1;
+
+      const current = state.slides[state.slideIndex];
+      const img = document.createElement("img");
+      img.src = current.src;
+      img.alt = `${state.selectedDate} 시황 슬라이드 ${state.slideIndex + 1}`;
+      img.onerror = () => {
+        slideStage.innerHTML = "";
+        const err = document.createElement("div");
+        err.className = "slide-placeholder";
+        err.textContent = `이미지 로드 실패: ${current.name}`;
+        slideStage.appendChild(err);
+      };
+      slideStage.appendChild(img);
+
+      slideCounter.textContent = `${state.slideIndex + 1} / ${total}`;
+      slideFileMeta.textContent = current.name;
+      prevSlideBtn.disabled = state.slideIndex === 0;
+      nextSlideBtn.disabled = state.slideIndex === total - 1;
+    }
+
+    // 실제 archive/YYYY-MM-DD/slides/slide_01.png~ 파일 존재 여부를 순차 탐색
+    function imageExists(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = url;
+      });
+    }
+
+    async function loadSlidesForRecord(record) {
+      state.slides = [];
+      state.slideIndex = 0;
+
+      if (!record) {
+        renderSlide();
+        return;
+      }
+
+      // 1) 샘플 미리보기 슬라이드
+      if (state.isSampleMode && Array.isArray(record.sampleSlides)) {
+        state.slides = record.sampleSlides.slice();
+        renderSlide();
+        return;
+      }
+
+      const folder = `${ARCHIVE_BASE}/${encodeURIComponent(record.date)}/slides`;
+
+      // 2) JSON에 slide 파일 목록이 명시된 경우
+      if (Array.isArray(record.slides) && record.slides.length > 0) {
+        state.slides = record.slides.map((name) => ({
+          name,
+          src: `${folder}/${name}`
+        }));
+        renderSlide();
+        return;
+      }
+
+      // 3) JSON에 slide_count가 명시된 경우
+      if (typeof record.slide_count === "number" && record.slide_count > 0) {
+        for (let i = 1; i <= record.slide_count; i++) {
+          const name = `slide_${pad2(i)}.png`;
+          state.slides.push({ name, src: `${folder}/${name}` });
+        }
+        renderSlide();
+        return;
+      }
+
+      // 4) slide_01.png부터 순차 탐색 (첫 결측에서 중단)
+      const requestedDate = record.date;
+      const found = [];
+      for (let i = 1; i <= MAX_SLIDE_PROBE; i++) {
+        const name = `slide_${pad2(i)}.png`;
+        const src = `${folder}/${name}`;
+        const ok = await imageExists(src);
+        if (!ok) break;
+        found.push({ name, src });
+      }
+      // 탐색 도중 날짜가 바뀐 경우 이전 결과 무시
+      if (state.selectedDate !== requestedDate) return;
+      state.slides = found;
+      renderSlide();
+    }
+
+    async function selectDate(date) {
+      state.selectedDate = date || "";
+      const record = getCurrentRecord();
+      recordNote.textContent = record && record.note
+        ? record.note
+        : (state.isSampleMode ? "샘플 미리보기 모드" : "데이터 파일: data/macro_history.json");
+      renderDateControls();
+      renderMetrics();
+      await loadSlidesForRecord(record);
+    }
+
+    function applyActiveDataset() {
+      const source = state.isSampleMode ? SAMPLE_DATA : state.realData;
+      const indicators = source && Array.isArray(source.indicators) && source.indicators.length > 0
+        ? source.indicators
+        : DEFAULT_INDICATORS;
+
+      state.indicators = indicators.slice();
+      state.records = source ? normalizeRecords(source.records) : [];
+      toggleSampleBtn.textContent = state.isSampleMode ? "실데이터로 복귀" : "샘플 미리보기";
+
+      if (state.isSampleMode) {
+        setBadge("샘플 미리보기", "warn");
+        setNotice("메모리 전용 샘플 데이터로 표시 중입니다. data/macro_history.json 및 archive/ 파일은 변경되지 않습니다.", "warn");
+      } else if (state.loadError) {
+        setBadge("불러오기 오류", "err");
+        setNotice(state.loadError, "err");
+      } else if (state.records.length === 0) {
+        setBadge("데이터 없음", "warn");
+        setNotice("data/macro_history.json의 records가 비어 있습니다. 동작 검증이 필요하면 오른쪽 [샘플 미리보기]를 눌러 확인하세요.", "");
+      } else {
+        setBadge("실데이터", "ok");
+        setNotice("", "");
+      }
+
+      const initialDate = state.records.length > 0 ? state.records[0].date : "";
+      selectDate(initialDate);
+    }
+
+    async function loadRealData() {
+      try {
+        const res = await fetch(DATA_URL, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        state.realData = await res.json();
+        state.loadError = null;
+      } catch (err) {
+        state.realData = null;
+        state.loadError =
+          `data/macro_history.json을 불러오지 못했습니다(${err.message}). ` +
+          `start_dashboard.bat 실행 후 http://localhost:8000/dashboard/current/ 로 접속해 확인하세요.`;
+      }
+      applyActiveDataset();
+    }
+
+    // 이벤트 연결
+    dateSelect.addEventListener("change", (e) => {
+      selectDate(e.target.value);
+    });
+
+    prevDateBtn.addEventListener("click", () => {
+      const idx = state.records.findIndex((r) => r.date === state.selectedDate);
+      if (idx >= 0 && idx < state.records.length - 1) {
+        selectDate(state.records[idx + 1].date);
+      }
+    });
+
+    nextDateBtn.addEventListener("click", () => {
+      const idx = state.records.findIndex((r) => r.date === state.selectedDate);
+      if (idx > 0) {
+        selectDate(state.records[idx - 1].date);
+      }
+    });
+
+    prevSlideBtn.addEventListener("click", () => {
+      if (state.slideIndex > 0) {
+        state.slideIndex -= 1;
+        renderSlide();
+      }
+    });
+
+    nextSlideBtn.addEventListener("click", () => {
+      if (state.slideIndex < state.slides.length - 1) {
+        state.slideIndex += 1;
+        renderSlide();
+      }
+    });
+
+    toggleSampleBtn.addEventListener("click", () => {
+      state.isSampleMode = !state.isSampleMode;
+      applyActiveDataset();
+    });
+
+    // 모바일 터치 스와이프 지원
+    let touchStartX = null;
+    slideStage.addEventListener("touchstart", (e) => {
+      if (e.changedTouches && e.changedTouches.length === 1) {
+        touchStartX = e.changedTouches[0].clientX;
+      }
+    }, { passive: true });
+
+    slideStage.addEventListener("touchend", (e) => {
+      if (touchStartX === null || !e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) < 40) return;
+      if (dx < 0 && state.slideIndex < state.slides.length - 1) {
+        state.slideIndex += 1;
+        renderSlide();
+      } else if (dx > 0 && state.slideIndex > 0) {
+        state.slideIndex -= 1;
+        renderSlide();
+      }
+    }, { passive: true });
+
+    // 키보드 좌/우 화살표 지원
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" && state.slideIndex > 0) {
+        state.slideIndex -= 1;
+        renderSlide();
+      } else if (e.key === "ArrowRight" && state.slideIndex < state.slides.length - 1) {
+        state.slideIndex += 1;
+        renderSlide();
+      }
+    });
+
+    loadRealData();
+  </script>
+</body>
+</html>

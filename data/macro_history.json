@@ -1,6 +1,98 @@
-﻿{
+{
   "schema_version": "0.1",
-  "indicators": ["US10Y","US2Y","DXY","USDKRW","VIX","MOVE","WTI","GOLD","COPPER","SPX","NASDAQ","KOSPI"],
+  "indicators": [
+    "US10Y",
+    "US2Y",
+    "DXY",
+    "USDKRW",
+    "VIX",
+    "MOVE",
+    "WTI",
+    "GOLD",
+    "BTC",
+    "SPX",
+    "NASDAQ",
+    "KOSPI"
+  ],
   "processed_hashes": {},
-  "records": []
+  "records": [
+    {
+      "date": "2026-12-17",
+      "note": "2026-12-17 슬라이드 연결 (지표 12종 결측 초기 상태)",
+      "metrics": {
+        "US10Y": 4.971,
+        "US2Y": 4.79,
+        "DXY": 106.05,
+        "USDKRW": 1353.2,
+        "VIX": 20.38,
+        "MOVE": 87.84,
+        "WTI": 81.51,
+        "GOLD": 3734.6,
+        "COPPER": null,
+        "SPX": 7196.6,
+        "NASDAQ": 24420.18,
+        "KOSPI": 5153.66,
+        "BTC": 44772.54
+      },
+      "flags": {
+        "US2Y": "휴장확인",
+        "WTI": "급변",
+        "SPX": "급변",
+        "NASDAQ": "급변"
+      },
+      "slides": [
+        "slide_01.png",
+        "slide_02.png",
+        "slide_03.png",
+        "slide_04.png",
+        "slide_05.png",
+        "slide_06.png",
+        "slide_07.png"
+      ],
+      "status_flags": {
+        "US10Y": "정상",
+        "US2Y": "휴장확인",
+        "DXY": "정상",
+        "USDKRW": "정상",
+        "VIX": "정상",
+        "MOVE": "정상",
+        "WTI": "급변",
+        "GOLD": "정상",
+        "BTC": "정상",
+        "SPX": "급변",
+        "NASDAQ": "급변",
+        "KOSPI": "정상"
+      },
+      "changes": {
+        "US10Y": 0.076,
+        "US2Y": 0.0,
+        "DXY": -0.53,
+        "USDKRW": 0.92,
+        "VIX": -14.26,
+        "MOVE": 1.48,
+        "WTI": 4.05,
+        "GOLD": 2.63,
+        "BTC": 1.78,
+        "SPX": 3.19,
+        "NASDAQ": 4.14,
+        "KOSPI": 2.26
+      },
+      "as_of_dates": {
+        "US10Y": "2026-12-17",
+        "US2Y": "2026-12-17",
+        "DXY": "2026-12-17",
+        "USDKRW": "2026-12-17",
+        "VIX": "2026-12-17",
+        "MOVE": "2026-12-17",
+        "WTI": "2026-12-17",
+        "GOLD": "2026-12-17",
+        "BTC": "2026-12-17",
+        "SPX": "2026-12-17",
+        "NASDAQ": "2026-12-17",
+        "KOSPI": "2026-12-17"
+      },
+      "snapshot_at": "2026-12-19 14:52:11 KST",
+      "as_of_date": "2026-12-17"
+    }
+  ]
 }
