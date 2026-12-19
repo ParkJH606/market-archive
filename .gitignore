@@ -1,12 +1,25 @@
-﻿.env
+﻿# 환경 변수 및 인증 파일
+.env
 .env.*
 secrets/
 *credentials*.json
 *service_account*.json
+
+# Python 가상환경 및 캐시
 .venv/
 __pycache__/
 *.pyc
+
+# 로컬 운영·원본·임시 폴더
+logs/
+inbox/
 backups/
-inbox/*.pdf
+Raw Data/
+
+# 에이전트 규칙 및 설정
+.agents/
+.agent/
+
+# OS 임시 파일
 .DS_Store
 Thumbs.db
