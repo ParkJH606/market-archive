@@ -1,0 +1,6 @@
+﻿{
+  "schema_version": "0.1",
+  "indicators": ["US10Y","US2Y","DXY","USDKRW","VIX","MOVE","WTI","GOLD","COPPER","SPX","NASDAQ","KOSPI"],
+  "processed_hashes": {},
+  "records": []
+}

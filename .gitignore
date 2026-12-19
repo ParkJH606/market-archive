@@ -1,0 +1,12 @@
+﻿.env
+.env.*
+secrets/
+*credentials*.json
+*service_account*.json
+.venv/
+__pycache__/
+*.pyc
+backups/
+inbox/*.pdf
+.DS_Store
+Thumbs.db
