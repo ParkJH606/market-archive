@@ -1,49 +1,62 @@
 @echo off
-chcp 65001 >nul
 setlocal
 cd /d C:\MarketArchive
 
-echo [1/3] PDF 슬라이드 변환 실행 (pdf_to_slides.py --once)
-.\.venv\Scripts\python.exe scripts\pdf_to_slides.py --once
+echo [1/3] Run pdf_to_slides.py --once
+.\.venv\Scripts\python.exe .\scripts\pdf_to_slides.py --once
 if errorlevel 1 (
-    echo [경고] pdf_to_slides.py 실행 중 오류가 발생했습니다. logs\pdf_sync.log를 확인하세요.
+    echo [WARN] pdf_to_slides.py failed. Check logs\pdf_sync.log
 )
 
-echo [2/3] 매크로 지표 수집 실행 (fetch_macro.py)
-.\.venv\Scripts\python.exe scripts\fetch_macro.py
+echo [2/3] Run fetch_macro.py
+if exist .\.venv\Scripts\python.exe (
+    .\.venv\Scripts\python.exe .\scripts\fetch_macro.py
+) else (
+    echo [INFO] .venv not found. Falling back to python
+    python .\scripts\fetch_macro.py
+)
 if errorlevel 1 (
-    echo [경고] fetch_macro.py 실행 중 오류가 발생했습니다. logs\macro_fetch.log를 확인하세요.
+    echo [WARN] fetch_macro.py failed. Check logs\macro_fetch.log
 )
 
-echo [3/3] Git 변경 사항 확인 및 커밋/푸시
+echo [3/3] Check git changes and commit/push
 set "HAS_CHANGES="
 for /f "delims=" %%i in ('git status --porcelain') do set "HAS_CHANGES=1"
 
 if not defined HAS_CHANGES (
-    echo [정보] 변경 사항이 없어 커밋과 푸시를 건너뜁니다.
+    echo [INFO] No changes to commit.
     exit /b 0
 )
 
 for /f "tokens=1-3 delims=-/ " %%a in ("%DATE%") do set "TODAY=%%a-%%b-%%c"
 git add -A
-git commit -m "daily: %TODAY% 자동 업데이트"
+git commit -m "daily: %TODAY% auto update"
 if errorlevel 1 (
-    echo [오류] git commit에 실패했습니다.
+    echo [ERROR] git commit failed.
     exit /b 1
 )
 
 set "HAS_REMOTE="
 for /f "delims=" %%r in ('git remote') do set "HAS_REMOTE=1"
 if not defined HAS_REMOTE (
-    echo [안내] 등록된 Git 원격 저장소(remote)가 없어 git push를 건너뜁니다.
+    echo [INFO] No git remote configured. Skipping pull/push.
     exit /b 0
 )
 
-git push
+git pull --rebase origin main
 if errorlevel 1 (
-    echo [오류] git push에 실패했습니다.
+    echo [ERROR] git pull --rebase origin main conflict. Aborting rebase.
+    git rebase --abort >nul 2>&1
+    if not exist logs mkdir logs
+    echo %DATE% %TIME% [ERROR] git pull --rebase origin main conflict - aborted >> logs\daily_run.log
     exit /b 1
 )
 
-echo [완료] 일일 자동화 작업이 정상 종료되었습니다.
+git push origin main
+if errorlevel 1 (
+    echo [ERROR] git push origin main failed.
+    exit /b 1
+)
+
+echo [DONE] daily_run completed successfully.
 exit /b 0

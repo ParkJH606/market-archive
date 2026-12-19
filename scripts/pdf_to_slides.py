@@ -21,9 +21,11 @@ KST = timezone(timedelta(hours=9))
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 INBOX_DIR = PROJECT_ROOT / "inbox"
 ARCHIVE_DIR = PROJECT_ROOT / "archive"
+ARCHIVE_PDF_DIR = PROJECT_ROOT / "archive_pdf"
 LOG_FILE = PROJECT_ROOT / "logs" / "pdf_sync.log"
 
 DATE_PATTERN = re.compile(r"(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)")
+YEAR_PATTERN = re.compile(r"(?<!\d)((?:19|20)\d{2})(?!\d)")
 SLIDE_NAME_PATTERN = re.compile(r"^slide_(\d{2,})\.png$", re.IGNORECASE)
 INSTALL_HINT = r".\.venv\Scripts\python.exe -m pip install pymupdf"
 
@@ -95,16 +97,32 @@ def has_matching_slides(slides_dir: Path, page_count: int) -> bool:
     return existing_names == expected_names
 
 
-def archive_source_pdf(pdf_path: Path, date_dir: Path) -> Path:
-    """원본 PDF를 삭제하지 않고 archive\\YYYY-MM-DD\\source.pdf로 비파괴 이동한다."""
-    date_dir.mkdir(parents=True, exist_ok=True)
-    target = date_dir / "source.pdf"
+def resolve_archive_year(pdf_path: Path) -> str:
+    """파일명에서 YYYY를 추출하고, 실패 시 PDF 수정일(KST) 또는 현재 연도를 반환한다."""
+    match = YEAR_PATTERN.search(pdf_path.name)
+    if match:
+        return match.group(1)
+    try:
+        mtime = pdf_path.stat().st_mtime
+        if mtime and mtime > 0:
+            return datetime.fromtimestamp(mtime, tz=KST).strftime("%Y")
+    except OSError:
+        pass
+    return datetime.now(tz=KST).strftime("%Y")
+
+
+def archive_source_pdf(pdf_path: Path) -> Path:
+    """변환 성공 원본 PDF를 archive_pdf\\YYYY\\로 비파괴 이동한다(동명 충돌 시 _HHMMSS 부여)."""
+    year_str = resolve_archive_year(pdf_path)
+    year_dir = ARCHIVE_PDF_DIR / year_str
+    year_dir.mkdir(parents=True, exist_ok=True)
+    target = year_dir / pdf_path.name
     if target.exists():
         suffix = datetime.now(tz=KST).strftime("%H%M%S")
-        target = date_dir / f"source_{suffix}.pdf"
+        target = year_dir / f"{pdf_path.stem}_{suffix}{pdf_path.suffix}"
         counter = 1
         while target.exists():
-            target = date_dir / f"source_{suffix}_{counter}.pdf"
+            target = year_dir / f"{pdf_path.stem}_{suffix}_{counter}{pdf_path.suffix}"
             counter += 1
     shutil.move(str(pdf_path), str(target))
     return target
@@ -173,7 +191,7 @@ def convert_single_pdf(fitz_mod, pdf_path: Path, dpi: int) -> str:
                 log_message("경고", f"PDF 핸들 닫기 실패 ({pdf_path.name}): {type(exc).__name__}: {exc}")
 
     try:
-        archived_pdf = archive_source_pdf(pdf_path, date_dir)
+        archived_pdf = archive_source_pdf(pdf_path)
     except OSError as exc:
         log_message(
             "오류",

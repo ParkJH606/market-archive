@@ -14,6 +14,7 @@ __pycache__/
 logs/
 inbox/
 backups/
+archive_pdf/
 Raw Data/
 
 # 에이전트 규칙 및 설정
