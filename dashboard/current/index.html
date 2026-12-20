@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MarketArchive v0.1</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>MarketArchive v0.2</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -152,6 +155,170 @@
       font-size: 17px;
       font-weight: 700;
       text-align: center;
+    }
+
+    .date-picker-btn {
+      width: 100%;
+      padding: 0 12px;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+    }
+
+    .calendar-panel {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .calendar-head {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .calendar-head button {
+      min-height: 44px;
+      padding: 0;
+      font-size: 16px;
+    }
+
+    .calendar-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .calendar-weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .calendar-weekdays span {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .calendar-day {
+      position: relative;
+      min-height: 44px;
+      padding: 0;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid transparent;
+    }
+
+    .calendar-day.empty {
+      background: transparent;
+      border-color: transparent;
+      pointer-events: none;
+    }
+
+    .calendar-day.has-data {
+      border-color: var(--border);
+      font-weight: 700;
+    }
+
+    .calendar-day.has-slide {
+      border-color: #93c5fd;
+      background: var(--accent-soft);
+      color: #1e3a8a;
+      font-weight: 800;
+    }
+
+    .calendar-day.no-slide {
+      border-color: #fdba74;
+      background: #fffbeb;
+      color: var(--warn-text);
+    }
+
+    .calendar-day.no-slide:disabled {
+      opacity: 0.72;
+      background: #fffbeb;
+      border-color: #fed7aa;
+    }
+
+    .calendar-day.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .calendar-day:disabled {
+      opacity: 0.35;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #94a3b8;
+    }
+
+    .cal-miss {
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 800;
+      color: #d97706;
+    }
+
+    .calendar-day.has-slide .cal-dot {
+      background: #0f766e;
+    }
+
+    .calendar-day.selected .cal-dot {
+      background: #ffffff;
+    }
+
+    .calendar-day.selected .cal-miss {
+      color: #fde68a;
+    }
+
+    .calendar-legend {
+      margin-top: 8px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .calendar-legend .dot-slide {
+      color: #0f766e;
+      font-weight: 700;
+    }
+
+    .calendar-legend .dot-miss {
+      color: #d97706;
+      font-weight: 800;
+    }
+
+    .calendar-legend .dot-data {
+      color: #64748b;
+      font-weight: 700;
     }
 
     button {
@@ -323,6 +490,65 @@
       color: var(--warn-text);
     }
 
+    .metric-rating {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric-rating.extreme-fear {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .metric-rating.fear {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .metric-rating.neutral {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .metric-rating.greed {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .metric-rating.extreme-greed {
+      background: #bbf7d0;
+      color: #14532d;
+    }
+
+    .metric-change {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--muted);
+    }
+
+    .metric-change.up {
+      color: #b91c1c;
+    }
+
+    .metric-change.down {
+      color: #1d4ed8;
+    }
+
+    .metric-caption {
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
     /* 태블릿/PC 반응형 */
     @media (min-width: 640px) {
       body {
@@ -366,10 +592,25 @@
 
       <div class="date-controls">
         <button id="prevDateBtn" type="button" aria-label="이전 날짜">&lt;</button>
-        <select id="dateSelect" aria-label="조회 날짜 선택">
-          <option value="">날짜 없음</option>
-        </select>
+        <button id="datePickerToggle" type="button" class="date-picker-btn" aria-expanded="false" aria-controls="calendarPanel">날짜 없음</button>
         <button id="nextDateBtn" type="button" aria-label="다음 날짜">&gt;</button>
+      </div>
+
+      <div id="calendarPanel" class="calendar-panel" hidden aria-label="날짜 선택 달력">
+        <div class="calendar-head">
+          <button id="prevMonthBtn" type="button" aria-label="이전 달">&lt;</button>
+          <span id="calendarTitle" class="calendar-title">-</span>
+          <button id="nextMonthBtn" type="button" aria-label="다음 달">&gt;</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <div class="calendar-legend">
+          <span><span class="dot-slide">●</span> 슬라이드 있음</span>
+          <span><span class="dot-miss">✕</span> 슬라이드 없음(평일)</span>
+          <span><span class="dot-data">●</span> 지표만 있음</span>
+        </div>
       </div>
 
       <div class="mode-row">
@@ -398,37 +639,55 @@
       </div>
     </section>
 
-    <!-- 기본 지표 카드 -->
-    <section class="panel" aria-label="기본 지표 카드">
+    <!-- 길목지표 (6종) -->
+    <section class="panel" aria-label="길목지표">
       <div class="section-head">
-        <h2>기본 거시 지표</h2>
-        <span id="metricsMeta" class="meta">12종</span>
+        <h2>길목지표</h2>
+        <span id="gatewayMeta" class="meta">6종</span>
       </div>
-      <div id="metricsGrid" class="metrics-grid"></div>
+      <div id="gatewayGrid" class="metrics-grid"></div>
+    </section>
+
+    <!-- 추가지표 (4종) -->
+    <section class="panel" aria-label="추가지표">
+      <div class="section-head">
+        <h2>추가지표</h2>
+        <span id="extraMeta" class="meta">4종</span>
+      </div>
+      <div id="extraGrid" class="metrics-grid"></div>
     </section>
   </main>
 
   <script>
-    // v0.1 기본 12종 지표 메타 정보
-    const DEFAULT_INDICATORS = [
-      "US10Y", "US2Y", "DXY", "USDKRW",
-      "VIX", "MOVE", "WTI", "GOLD",
-      "BTC", "SPX", "NASDAQ", "KOSPI"
-    ];
+    // 10종 지표 메타 정보 (길목지표 6종 + 추가지표 4종)
+    const GATEWAY_INDICATORS = ["us10y", "dxy", "wti", "gold", "spx", "hyg"];
+    const EXTRA_INDICATORS = ["btc", "vix", "fear_greed", "move"];
+    const DEFAULT_INDICATORS = [...GATEWAY_INDICATORS, ...EXTRA_INDICATORS];
 
     const INDICATOR_LABELS = {
-      US10Y: "미국채 10년",
-      US2Y: "미국채 2년",
-      DXY: "달러 인덱스",
-      USDKRW: "원/달러 환율",
-      VIX: "VIX 변동성",
-      MOVE: "MOVE 채권변동성",
-      WTI: "WTI 유가",
-      GOLD: "금",
-      BTC: "비트코인",
-      SPX: "S&P 500",
-      NASDAQ: "나스닥",
-      KOSPI: "코스피"
+      us10y: "미국채 10년",
+      dxy: "달러 인덱스",
+      wti: "WTI 유가",
+      gold: "금",
+      spx: "S&P 500",
+      hyg: "하이일드 채권 (HYG)",
+      btc: "비트코인",
+      vix: "VIX 변동성",
+      fear_greed: "공포·탐욕 지수",
+      move: "MOVE 채권변동성"
+    };
+
+    const CHANGE_UNITS = {
+      us10y: "%p",
+      fear_greed: "pt"
+    };
+
+    const FEAR_GREED_RATINGS = {
+      "extreme fear": { label: "극단적 공포", cls: "extreme-fear" },
+      "fear": { label: "공포", cls: "fear" },
+      "neutral": { label: "중립", cls: "neutral" },
+      "greed": { label: "탐욕", cls: "greed" },
+      "extreme greed": { label: "극단적 탐욕", cls: "extreme-greed" }
     };
 
     const DATA_URL = "../../data/macro_history.json";
@@ -454,18 +713,34 @@
     }
 
     const SAMPLE_DATA = {
-      schema_version: "0.1",
+      schema_version: "0.2",
       indicators: DEFAULT_INDICATORS,
       records: [
         {
           date: "2026-12-18",
-          note: "샘플 검증용 기록 (실제 데이터 아님)",
+          as_of_date: "2026-12-17",
+          note: "샘플 검증용 기록 (10종 지표, 실제 데이터 아님)",
           metrics: {
-            US10Y: 4.18, US2Y: 3.92, DXY: 103.4, USDKRW: 1385.5,
-            VIX: 15.2, MOVE: 94.8, WTI: 71.4, GOLD: 2640.0,
-            BTC: 98500.0, SPX: 5980.5, NASDAQ: 19420.3, KOSPI: 2510.2
+            us10y: 4.18, dxy: 103.4, wti: 71.4, gold: 2640.0, spx: 5980.5, hyg: 79.15,
+            btc: 98500.0, vix: 15.2, fear_greed: 58.0, move: 94.8
           },
-          flags: { MOVE: "샘플 표기" },
+          changes: {
+            us10y: -0.04, dxy: -0.48, wti: 0.85, gold: 0.44, spx: 0.60, hyg: 0.25,
+            btc: 0.72, vix: -5.0, fear_greed: 4.0, move: -1.15
+          },
+          flags: {},
+          meta: {
+            us10y: { close_date: "2026-12-17", source: "yfinance", is_ffill: false },
+            dxy: { close_date: "2026-12-17", source: "yfinance", is_ffill: false },
+            wti: { close_date: "2026-12-17", source: "yfinance", is_ffill: false },
+            gold: { close_date: "2026-12-17", source: "yfinance", is_ffill: false },
+            spx: { close_date: "2026-12-17", source: "yfinance", is_ffill: false },
+            hyg: { close_date: "2026-12-17", source: "yfinance", is_ffill: false },
+            btc: { close_date: "2026-12-17", source: "yfinance", is_ffill: false },
+            vix: { close_date: "2026-12-17", source: "yfinance", is_ffill: false },
+            fear_greed: { close_date: "2026-12-17", source: "cnn", is_ffill: false, rating: "greed" },
+            move: { close_date: "2026-12-17", source: "yfinance", is_ffill: false }
+          },
           sampleSlides: [
             {
               name: "slide_01.png (샘플)",
@@ -475,7 +750,7 @@
                 [
                   "• 모바일 넓은 가로 폭 및 큰 글씨 표시 확인",
                   "• 좌/우 버튼 또는 터치 스와이프로 슬라이드 이동",
-                  "• 하단 12종 기본 거시 지표 카드 렌더링 확인"
+                  "• 하단 길목지표(6종) / 추가지표(4종) 렌더링 확인"
                 ],
                 "#1d4ed8"
               )
@@ -487,7 +762,7 @@
                 "archive/2026-12-18/slides/slide_02.png 위치 대응",
                 [
                   "• 두 번째 슬라이드 전환 동작 확인",
-                  "• 날짜 선택기로 2026-12-17 전환 시 결측(null) 표시 확인",
+                  "• 달력에서 2026-12-17 전환 시 N/A 및 결측 표시 확인",
                   "• 검증 후 실제 파일이 있으면 샘플 모드를 꺼서 사용"
                 ],
                 "#0f766e"
@@ -497,22 +772,31 @@
         },
         {
           date: "2026-12-17",
-          note: "샘플 결측 확인용 기록 (일부 지표 null)",
+          as_of_date: "2026-12-16",
+          note: "샘플 N/A·ffill 확인용 기록",
           metrics: {
-            US10Y: 4.22, US2Y: 3.95, DXY: 103.9, USDKRW: null,
-            VIX: 16.0, MOVE: null, WTI: 70.8, GOLD: 2628.5,
-            BTC: 97800.0, SPX: 5945.0, NASDAQ: 19280.1, KOSPI: null
+            us10y: 4.22, dxy: 103.9, wti: 70.8, gold: 2628.5, spx: 5945.0, hyg: 78.95,
+            btc: 97800.0, vix: 16.0, fear_greed: "N/A", move: null
+          },
+          changes: {
+            us10y: 0.03, dxy: 0.12, wti: -0.45, gold: 0.18, spx: -0.22, hyg: -0.10,
+            btc: 1.45, vix: 2.5, fear_greed: null, move: null
           },
           flags: {},
+          meta: {
+            us10y: { close_date: "2026-12-16", source: "yfinance", is_ffill: true },
+            fear_greed: { close_date: null, source: "cnn", is_ffill: false },
+            move: { close_date: null, source: "yfinance", is_ffill: false }
+          },
           sampleSlides: [
             {
               name: "slide_01.png (샘플)",
               src: createSampleSvg(
-                "2026-12-17 결측 테스트 (1/1)",
-                "USDKRW, MOVE, KOSPI 값이 null일 때 '결측' 표시 확인",
+                "2026-12-17 N/A·결측 테스트 (1/1)",
+                "fear_greed N/A, move 결측 표시 및 ffill 캡션 확인",
                 [
-                  "• 누락 값은 0으로 채우지 않고 '결측'으로 표시",
-                  "• 이전/다음 날짜 버튼 전환 확인"
+                  "• 상장/수집 이전 값은 N/A, 누락 값은 결측으로 표시",
+                  "• 달력 및 이전/다음 날짜 버튼 전환 확인"
                 ],
                 "#b45309"
               )
@@ -530,6 +814,8 @@
       indicators: DEFAULT_INDICATORS.slice(),
       records: [],
       selectedDate: "",
+      calendarYear: 2026,
+      calendarMonth: 11,
       slides: [],
       slideIndex: 0
     };
@@ -537,7 +823,12 @@
 
     // DOM 참조
     const statusBadge = document.getElementById("statusBadge");
-    const dateSelect = document.getElementById("dateSelect");
+    const datePickerToggle = document.getElementById("datePickerToggle");
+    const calendarPanel = document.getElementById("calendarPanel");
+    const calendarTitle = document.getElementById("calendarTitle");
+    const calendarGrid = document.getElementById("calendarGrid");
+    const prevMonthBtn = document.getElementById("prevMonthBtn");
+    const nextMonthBtn = document.getElementById("nextMonthBtn");
     const prevDateBtn = document.getElementById("prevDateBtn");
     const nextDateBtn = document.getElementById("nextDateBtn");
     const toggleSampleBtn = document.getElementById("toggleSampleBtn");
@@ -548,8 +839,10 @@
     const prevSlideBtn = document.getElementById("prevSlideBtn");
     const nextSlideBtn = document.getElementById("nextSlideBtn");
     const slideCounter = document.getElementById("slideCounter");
-    const metricsGrid = document.getElementById("metricsGrid");
-    const metricsMeta = document.getElementById("metricsMeta");
+    const gatewayGrid = document.getElementById("gatewayGrid");
+    const gatewayMeta = document.getElementById("gatewayMeta");
+    const extraGrid = document.getElementById("extraGrid");
+    const extraMeta = document.getElementById("extraMeta");
 
     function pad2(num) {
       return String(num).padStart(2, "0");
@@ -600,73 +893,237 @@
       return String(val);
     }
 
+    function formatChange(code, val) {
+      if (val === null || val === undefined || val === "" || typeof val !== "number" || !Number.isFinite(val)) {
+        return null;
+      }
+      const unit = CHANGE_UNITS[code] || "%";
+      const sign = val > 0 ? "+" : "";
+      const maxFrac = code === "us10y" ? 3 : 2;
+      const numText = val.toLocaleString("ko-KR", { maximumFractionDigits: maxFrac });
+      return {
+        text: `${sign}${numText}${unit}`,
+        cls: val > 0 ? "up" : (val < 0 ? "down" : "")
+      };
+    }
+
+    function createMetricCard(code, record, metricMap, changesMap, flagsMap, metaMap, asOfDatesMap) {
+      const card = document.createElement("article");
+      card.className = "metric-card";
+
+      const label = document.createElement("div");
+      label.className = "metric-label";
+      label.textContent = INDICATOR_LABELS[code] || code;
+
+      const codeEl = document.createElement("div");
+      codeEl.className = "metric-code";
+      codeEl.textContent = code;
+
+      const valEl = document.createElement("div");
+      const rawVal = metricMap[code];
+      const formatted = formatValue(rawVal);
+      if (formatted === null) {
+        valEl.className = "metric-value missing";
+        valEl.textContent = "결측";
+      } else if (formatted === "N/A") {
+        valEl.className = "metric-value missing";
+        valEl.textContent = "N/A";
+      } else {
+        valEl.className = "metric-value";
+        valEl.textContent = formatted;
+      }
+
+      card.appendChild(label);
+      card.appendChild(codeEl);
+      card.appendChild(valEl);
+
+      const chg = formatChange(code, changesMap[code]);
+      if (chg) {
+        const chgEl = document.createElement("div");
+        chgEl.className = "metric-change" + (chg.cls ? " " + chg.cls : "");
+        chgEl.textContent = `전일 대비 ${chg.text}`;
+        card.appendChild(chgEl);
+      }
+
+      const itemMeta = metaMap[code] && typeof metaMap[code] === "object" ? metaMap[code] : null;
+      if (code === "fear_greed" && itemMeta && itemMeta.rating && formatted !== null && formatted !== "N/A") {
+        const ratingKey = String(itemMeta.rating).trim().toLowerCase();
+        const ratingInfo = FEAR_GREED_RATINGS[ratingKey];
+        if (ratingInfo) {
+          const ratingEl = document.createElement("span");
+          ratingEl.className = `metric-rating ${ratingInfo.cls}`;
+          ratingEl.textContent = ratingInfo.label;
+          card.appendChild(ratingEl);
+        }
+      }
+
+      if (flagsMap[code]) {
+        const flagEl = document.createElement("span");
+        flagEl.className = "metric-flag";
+        flagEl.textContent = String(flagsMap[code]);
+        card.appendChild(flagEl);
+      }
+
+      const closeDate = (itemMeta && itemMeta.close_date) || asOfDatesMap[code] || "";
+      const sourceText = itemMeta && itemMeta.source ? String(itemMeta.source) : "";
+      const isFfill = Boolean(itemMeta && itemMeta.is_ffill);
+      const captionParts = [];
+      if (closeDate) captionParts.push(`기준 ${closeDate}`);
+      if (isFfill) captionParts.push("ffill");
+      if (sourceText) captionParts.push(sourceText);
+
+      if (captionParts.length > 0) {
+        const captionEl = document.createElement("div");
+        captionEl.className = "metric-caption";
+        captionEl.textContent = captionParts.join(" · ");
+        card.appendChild(captionEl);
+      }
+
+      return card;
+    }
+
     function renderMetrics() {
       const record = getCurrentRecord();
       const metricMap = getMetricMap(record);
+      const changesMap = record && record.changes && typeof record.changes === "object" ? record.changes : {};
       const flagsMap = record && record.flags && typeof record.flags === "object" ? record.flags : {};
+      const metaMap = record && record.meta && typeof record.meta === "object" ? record.meta : {};
+      const asOfDatesMap = record && record.as_of_dates && typeof record.as_of_dates === "object" ? record.as_of_dates : {};
 
-      metricsGrid.innerHTML = "";
-      metricsMeta.textContent = `${state.indicators.length}종` + (state.selectedDate ? ` · ${state.selectedDate}` : "");
+      const dateSuffix = state.selectedDate ? ` · ${state.selectedDate}` : "";
+      gatewayGrid.innerHTML = "";
+      extraGrid.innerHTML = "";
+      gatewayMeta.textContent = `${GATEWAY_INDICATORS.length}종${dateSuffix}`;
+      extraMeta.textContent = `${EXTRA_INDICATORS.length}종${dateSuffix}`;
 
-      state.indicators.forEach((code) => {
-        const card = document.createElement("article");
-        card.className = "metric-card";
-
-        const label = document.createElement("div");
-        label.className = "metric-label";
-        label.textContent = INDICATOR_LABELS[code] || code;
-
-        const codeEl = document.createElement("div");
-        codeEl.className = "metric-code";
-        codeEl.textContent = code;
-
-        const valEl = document.createElement("div");
-        const formatted = formatValue(metricMap[code]);
-        if (formatted === null) {
-          valEl.className = "metric-value missing";
-          valEl.textContent = "결측";
-        } else {
-          valEl.className = "metric-value";
-          valEl.textContent = formatted;
-        }
-
-        card.appendChild(label);
-        card.appendChild(codeEl);
-        card.appendChild(valEl);
-
-        if (flagsMap[code]) {
-          const flagEl = document.createElement("span");
-          flagEl.className = "metric-flag";
-          flagEl.textContent = String(flagsMap[code]);
-          card.appendChild(flagEl);
-        }
-
-        metricsGrid.appendChild(card);
+      GATEWAY_INDICATORS.forEach((code) => {
+        gatewayGrid.appendChild(createMetricCard(code, record, metricMap, changesMap, flagsMap, metaMap, asOfDatesMap));
+      });
+      EXTRA_INDICATORS.forEach((code) => {
+        extraGrid.appendChild(createMetricCard(code, record, metricMap, changesMap, flagsMap, metaMap, asOfDatesMap));
       });
     }
 
+    function syncCalendarMonthToDate(dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || "")) return;
+      state.calendarYear = Number(dateStr.slice(0, 4));
+      state.calendarMonth = Number(dateStr.slice(5, 7)) - 1;
+    }
+
+    function hasSlidesForDate(dateStr) {
+      const manifestDates = (state.slidesManifest && state.slidesManifest.dates && typeof state.slidesManifest.dates === "object")
+        ? state.slidesManifest.dates
+        : {};
+      if (!state.isSampleMode && Array.isArray(manifestDates[dateStr]) && manifestDates[dateStr].length > 0) {
+        return true;
+      }
+      const rec = state.records.find((r) => r.date === dateStr);
+      if (!rec) return false;
+      if (state.isSampleMode && Array.isArray(rec.sampleSlides) && rec.sampleSlides.length > 0) return true;
+      return Array.isArray(rec.slides) && rec.slides.length > 0;
+    }
+
+    function renderCalendar() {
+      const year = state.calendarYear;
+      const month = state.calendarMonth;
+      calendarTitle.textContent = `${year}년 ${pad2(month + 1)}월`;
+      calendarGrid.innerHTML = "";
+
+      const availableDates = new Set(state.records.map((r) => r.date));
+      const todayKst = getTodayKst();
+      // 하한선: 데이터(records)의 최초 날짜 ~ 오늘(KST) 사이 평일(월~금)
+      const earliestDataDate = state.records.length > 0
+        ? state.records[state.records.length - 1].date
+        : "";
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const blank = document.createElement("div");
+        blank.className = "calendar-day empty";
+        calendarGrid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${pad2(month + 1)}-${pad2(day)}`;
+        const dayOfWeek = new Date(year, month, day).getDay();
+        const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "calendar-day";
+        btn.dataset.date = dateStr;
+
+        const numSpan = document.createElement("span");
+        numSpan.textContent = String(day);
+        btn.appendChild(numSpan);
+
+        const hasData = availableDates.has(dateStr);
+        const hasSlide = hasSlidesForDate(dateStr);
+        const inMissingRange = Boolean(
+          earliestDataDate &&
+          isWeekday &&
+          dateStr >= earliestDataDate &&
+          dateStr <= todayKst &&
+          !hasSlide
+        );
+
+        if (hasSlide) {
+          btn.classList.add("has-slide");
+          btn.setAttribute("aria-label", `${dateStr} (슬라이드 있음)`);
+          const dot = document.createElement("span");
+          dot.className = "cal-dot";
+          btn.appendChild(dot);
+        } else if (inMissingRange) {
+          btn.classList.add("no-slide");
+          btn.setAttribute("aria-label", `${dateStr} (슬라이드 없음)`);
+          const miss = document.createElement("span");
+          miss.className = "cal-miss";
+          miss.textContent = "✕";
+          btn.appendChild(miss);
+        } else if (hasData) {
+          btn.classList.add("has-data");
+          btn.setAttribute("aria-label", `${dateStr} (지표만 있음)`);
+          const dot = document.createElement("span");
+          dot.className = "cal-dot";
+          btn.appendChild(dot);
+        } else {
+          btn.setAttribute("aria-label", dateStr);
+        }
+
+        if (dateStr === state.selectedDate) {
+          btn.classList.add("selected");
+          btn.setAttribute("aria-current", "date");
+        }
+
+        if (!hasData) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener("click", () => {
+            calendarPanel.hidden = true;
+            datePickerToggle.setAttribute("aria-expanded", "false");
+            selectDate(dateStr);
+          });
+        }
+        calendarGrid.appendChild(btn);
+      }
+    }
+
     function renderDateControls() {
-      dateSelect.innerHTML = "";
       if (state.records.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "등록된 날짜 없음";
-        dateSelect.appendChild(opt);
-        dateSelect.disabled = true;
+        datePickerToggle.textContent = "등록된 날짜 없음";
+        datePickerToggle.disabled = true;
         prevDateBtn.disabled = true;
         nextDateBtn.disabled = true;
+        calendarPanel.hidden = true;
+        datePickerToggle.setAttribute("aria-expanded", "false");
         return;
       }
 
-      state.records.forEach((rec) => {
-        const opt = document.createElement("option");
-        opt.value = rec.date;
-        opt.textContent = rec.date;
-        dateSelect.appendChild(opt);
-      });
-
-      dateSelect.value = state.selectedDate;
-      dateSelect.disabled = false;
+      datePickerToggle.textContent = state.selectedDate ? `${state.selectedDate} ▾` : "날짜 선택 ▾";
+      datePickerToggle.disabled = false;
+      syncCalendarMonthToDate(state.selectedDate);
+      renderCalendar();
 
       const idx = state.records.findIndex((r) => r.date === state.selectedDate);
       // 목록이 최신순이므로 '<'(이전 날짜)는 인덱스 증가, '>'(다음 날짜)는 인덱스 감소
@@ -826,6 +1283,25 @@
       }
       toggleSampleBtn.textContent = state.isSampleMode ? "실데이터로 복귀" : "샘플 미리보기";
 
+      // 날짜 선택 초기화: URL ?date=YYYY-MM-DD 우선 -> KST 오늘 -> 최신 가용 날짜 폴백
+      const queryDate = new URLSearchParams(window.location.search).get("date") || "";
+      const hasQueryDate = /^\d{4}-\d{2}-\d{2}$/.test(queryDate) && state.records.some((r) => r.date === queryDate);
+      const todayKst = getTodayKst();
+      const hasTodayKst = state.records.some((r) => r.date === todayKst);
+
+      let initialDate = "";
+      let showTodayMissingBanner = false;
+      if (state.records.length > 0) {
+        if (hasQueryDate) {
+          initialDate = queryDate;
+        } else if (hasTodayKst) {
+          initialDate = todayKst;
+        } else {
+          initialDate = state.records[0].date;
+          showTodayMissingBanner = !state.isSampleMode && !state.loadError;
+        }
+      }
+
       if (state.isSampleMode) {
         setBadge("샘플 미리보기", "warn");
         setNotice("메모리 전용 샘플 데이터로 표시 중입니다. data/macro_history.json 및 archive/ 파일은 변경되지 않습니다.", "warn");
@@ -835,20 +1311,41 @@
       } else if (state.records.length === 0) {
         setBadge("데이터 없음", "warn");
         setNotice("data/macro_history.json의 records가 비어 있습니다. 동작 검증이 필요하면 오른쪽 [샘플 미리보기]를 눌러 확인하세요.", "");
+      } else if (showTodayMissingBanner) {
+        setBadge("실데이터", "ok");
+        setNotice(`오늘(${todayKst}) 미등록 · 최신 표시 중`, "warn");
       } else {
         setBadge("실데이터", "ok");
         setNotice("", "");
       }
 
-      const initialDate = state.records.length > 0 ? state.records[0].date : "";
       selectDate(initialDate);
+    }
+
+    function getTodayKst() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Seoul",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date());
+        const y = parts.find((p) => p.type === "year").value;
+        const m = parts.find((p) => p.type === "month").value;
+        const d = parts.find((p) => p.type === "day").value;
+        return `${y}-${m}-${d}`;
+      } catch (_err) {
+        const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+        return kst.toISOString().slice(0, 10);
+      }
     }
 
     async function loadRealData() {
       try {
+        const cacheBust = `?_=${Date.now()}`;
         const [dataRes, manifestRes] = await Promise.all([
-          fetch(DATA_URL, { cache: "no-store" }),
-          fetch(MANIFEST_URL, { cache: "no-store" }).catch(() => null)
+          fetch(`${DATA_URL}${cacheBust}`, { cache: "no-store" }),
+          fetch(`${MANIFEST_URL}${cacheBust}`, { cache: "no-store" }).catch(() => null)
         ]);
         if (!dataRes.ok) {
           throw new Error(`HTTP ${dataRes.status}`);
@@ -869,8 +1366,35 @@
     }
 
     // 이벤트 연결
-    dateSelect.addEventListener("change", (e) => {
-      selectDate(e.target.value);
+    datePickerToggle.addEventListener("click", () => {
+      if (datePickerToggle.disabled) return;
+      const nextHidden = !calendarPanel.hidden;
+      calendarPanel.hidden = nextHidden;
+      datePickerToggle.setAttribute("aria-expanded", String(!nextHidden));
+      if (!nextHidden) {
+        syncCalendarMonthToDate(state.selectedDate);
+        renderCalendar();
+      }
+    });
+
+    prevMonthBtn.addEventListener("click", () => {
+      if (state.calendarMonth === 0) {
+        state.calendarYear -= 1;
+        state.calendarMonth = 11;
+      } else {
+        state.calendarMonth -= 1;
+      }
+      renderCalendar();
+    });
+
+    nextMonthBtn.addEventListener("click", () => {
+      if (state.calendarMonth === 11) {
+        state.calendarYear += 1;
+        state.calendarMonth = 0;
+      } else {
+        state.calendarMonth += 1;
+      }
+      renderCalendar();
     });
 
     prevDateBtn.addEventListener("click", () => {
