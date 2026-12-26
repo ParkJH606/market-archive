@@ -965,6 +965,170 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* 통합 비교(6종) <-> 개별 지표(4종) 탭 전환 */
+    .compare-tab-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .compare-tab-btn {
+      min-height: 38px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .compare-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 개별 지표(4종) 반응형 뷰 */
+    .indiv-panel[hidden],
+    #compareIntegratedPanel[hidden] {
+      display: none !important;
+    }
+
+    .indiv-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .indiv-mobile-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .indiv-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .indiv-pill-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .indiv-pill-btn.active {
+      color: #0b1120;
+      border-color: transparent;
+    }
+
+    .indiv-pager {
+      display: grid;
+      grid-template-columns: 76px 1fr 76px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .indiv-pager button {
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .indiv-pager-status {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .indiv-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      touch-action: pan-y;
+    }
+
+    .indiv-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--chart-bg);
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .indiv-card.active-mobile {
+      display: flex;
+    }
+
+    .indiv-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .indiv-card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .indiv-card-val {
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .indiv-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+
+    .indiv-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    @media (min-width: 720px) {
+      .indiv-mobile-nav {
+        display: none;
+      }
+
+      .indiv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .indiv-card {
+        display: flex;
+      }
+
+      .indiv-canvas-wrap {
+        height: 190px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1099,12 +1263,31 @@
         </div>
       </div>
 
-      <div id="compareCanvasWrap" class="compare-canvas-wrap">
-        <canvas id="compareCanvas"></canvas>
-        <div id="compareEmpty" class="compare-empty" hidden>표시할 비교 데이터가 없습니다.</div>
+      <div id="compareTabBar" class="compare-tab-bar" role="tablist" aria-label="차트 보기 모드">
+        <button type="button" class="compare-tab-btn active" data-tab="integrated" role="tab" aria-selected="true">통합 비교 (6종)</button>
+        <button type="button" class="compare-tab-btn" data-tab="individual" role="tab" aria-selected="false">개별 지표 (4종)</button>
       </div>
 
-      <div id="compareLegend" class="compare-legend" aria-label="지표 범례 및 표시 토글"></div>
+      <div id="compareIntegratedPanel">
+        <div id="compareCanvasWrap" class="compare-canvas-wrap">
+          <canvas id="compareCanvas"></canvas>
+          <div id="compareEmpty" class="compare-empty" hidden>표시할 비교 데이터가 없습니다.</div>
+        </div>
+
+        <div id="compareLegend" class="compare-legend" aria-label="지표 범례 및 표시 토글" style="margin-top: 10px;"></div>
+      </div>
+
+      <div id="compareIndividualPanel" class="indiv-panel" hidden>
+        <div class="indiv-mobile-nav">
+          <div id="indivPills" class="indiv-pills" aria-label="개별 지표 선택"></div>
+          <div class="indiv-pager">
+            <button id="indivPrevBtn" type="button">◀ 이전</button>
+            <span id="indivPagerStatus" class="indiv-pager-status">1 / 4</span>
+            <button id="indivNextBtn" type="button">다음 ▶</button>
+          </div>
+        </div>
+        <div id="indivGrid" class="indiv-grid"></div>
+      </div>
 
       <div class="compare-actions">
         <button id="exportCompareCsvBtn" type="button" class="compare-csv-btn">비교 데이터 내보내기 (CSV)</button>
@@ -1955,7 +2138,11 @@
         // private 모드 등 저장 불가 환경 무시
       }
       if (!compareModal.hidden) {
-        drawCompareCanvas();
+        if (compareState.activeTab === "integrated") {
+          drawCompareCanvas();
+        } else {
+          renderIndividualCharts();
+        }
       }
     }
 
@@ -1993,10 +2180,23 @@
     const inspectPctEl = document.getElementById("inspectPct");
 
     const HIT_RADIUS_PX = 18; // 요구 사양: hitRadius >= 16px
+    const compareTabBar = document.getElementById("compareTabBar");
+    const compareIntegratedPanel = document.getElementById("compareIntegratedPanel");
+    const compareIndividualPanel = document.getElementById("compareIndividualPanel");
+    const indivPills = document.getElementById("indivPills");
+    const indivPrevBtn = document.getElementById("indivPrevBtn");
+    const indivNextBtn = document.getElementById("indivNextBtn");
+    const indivPagerStatus = document.getElementById("indivPagerStatus");
+    const indivGrid = document.getElementById("indivGrid");
+
     const compareState = {
+      activeTab: "integrated", // "integrated" (6종) | "individual" (4종)
+      indivIndex: 0,
       period: "1w",
       metaList: DEFAULT_INDICATORS.map((code) => ({
         code,
+        section: GATEWAY_INDICATORS.includes(code) ? "gateway" : "extra",
+        group: "",
         label: INDICATOR_LABELS[code] || code.toUpperCase(),
         unit: "",
         ticker: code.toUpperCase(),
@@ -2005,15 +2205,32 @@
       })),
       metaMap: {},
       configLoadWarn: null,
-      visibleCodes: new Set(DEFAULT_INDICATORS),
+      visibleCodes: new Set(GATEWAY_INDICATORS),
       focusedCode: null,
       scrubIndex: null,
       isDragging: false,
       dates: [],
       series: [],
+      skippedZeroCodes: [],
       lastLayout: null,
       badgeBoxes: []
     };
+
+    function getGatewayMeta() {
+      return compareState.metaList.filter((m) => m.section === "gateway");
+    }
+
+    function getExtraMeta() {
+      return compareState.metaList.filter((m) => m.section === "extra");
+    }
+
+    function getGatewaySeries() {
+      return compareState.series.filter((s) => s.meta.section === "gateway");
+    }
+
+    function getExtraSeries() {
+      return compareState.series.filter((s) => s.meta.section === "extra");
+    }
 
     function rebuildMetaMap() {
       const map = {};
@@ -2028,8 +2245,11 @@
       if (!cfg || !Array.isArray(cfg.indicators) || cfg.indicators.length === 0) return;
       compareState.metaList = cfg.indicators.map((item) => {
         const code = String(item.code || "").toLowerCase();
+        const section = item.section || (GATEWAY_INDICATORS.includes(code) ? "gateway" : "extra");
         return {
           code,
+          section,
+          group: item.group || "",
           label: item.label || INDICATOR_LABELS[code] || code.toUpperCase(),
           unit: item.unit || "",
           ticker: item.ticker || code.toUpperCase(),
@@ -2037,7 +2257,7 @@
           color: item.color || "#64748b"
         };
       });
-      compareState.visibleCodes = new Set(compareState.metaList.map((m) => m.code));
+      compareState.visibleCodes = new Set(getGatewayMeta().map((m) => m.code));
       compareState.configLoadWarn = null;
       rebuildMetaMap();
     }
@@ -2068,6 +2288,7 @@
       const sliced = sliceRecordsByPeriod(asc, compareState.period);
       const dates = sliced.map((r) => r.date);
       const series = [];
+      const skippedZeroCodes = [];
 
       for (const meta of compareState.metaList) {
         const rawPoints = sliced.map((r) => {
@@ -2075,25 +2296,40 @@
           return typeof v === "number" && Number.isFinite(v) ? v : null;
         });
 
-        const firstIdx = rawPoints.findIndex((v) => v !== null && v !== 0);
-        if (firstIdx < 0) {
+        let lastRawIdx = -1;
+        for (let i = rawPoints.length - 1; i >= 0; i -= 1) {
+          if (rawPoints[i] !== null) {
+            lastRawIdx = i;
+            break;
+          }
+        }
+
+        // 통합 6종 정규화: 기준 시점(t=0)이 0·null·NaN이면 정규화 건너뜀 (NaN/Infinity 방지)
+        const base = rawPoints.length > 0 ? rawPoints[0] : null;
+        const canNormalize = typeof base === "number" && Number.isFinite(base) && base !== 0;
+
+        if (!canNormalize) {
+          if (meta.section === "gateway" && dates.length > 0) {
+            skippedZeroCodes.push(meta.code.toUpperCase());
+          }
           series.push({
             meta,
             raw: rawPoints,
             pct: rawPoints.map(() => null),
             firstIdx: -1,
             lastIdx: -1,
+            lastRawIdx,
             firstPct: null,
             lastPct: null
           });
           continue;
         }
 
-        const base = rawPoints[firstIdx];
         const absBase = Math.abs(base);
-        const pctPoints = rawPoints.map((v, idx) => {
-          if (idx < firstIdx || v === null) return null;
-          return ((v - base) / absBase) * 100;
+        const pctPoints = rawPoints.map((v) => {
+          if (v === null || !Number.isFinite(v)) return null;
+          const pct = ((v - base) / absBase) * 100;
+          return Number.isFinite(pct) ? pct : null;
         });
 
         let lastIdx = -1;
@@ -2108,15 +2344,17 @@
           meta,
           raw: rawPoints,
           pct: pctPoints,
-          firstIdx,
+          firstIdx: 0,
           lastIdx,
-          firstPct: pctPoints[firstIdx],
+          lastRawIdx,
+          firstPct: pctPoints[0],
           lastPct: lastIdx >= 0 ? pctPoints[lastIdx] : null
         });
       }
 
       compareState.dates = dates;
       compareState.series = series;
+      compareState.skippedZeroCodes = skippedZeroCodes;
       if (compareState.scrubIndex !== null && compareState.scrubIndex >= dates.length) {
         compareState.scrubIndex = dates.length > 0 ? dates.length - 1 : null;
       }
@@ -2152,8 +2390,20 @@
       const idx = compareState.scrubIndex !== null ? compareState.scrubIndex : dates.length - 1;
       inspectDateEl.textContent = dates[idx] || "-";
 
+      if (compareState.activeTab === "individual") {
+        const extras = getExtraSeries();
+        const cur = extras[compareState.indivIndex] || extras[0];
+        if (cur) {
+          inspectNameEl.textContent = `${cur.meta.label} (${cur.meta.code.toUpperCase()})`;
+          inspectRawEl.textContent = formatRawValue(cur.raw[idx], cur.meta);
+          inspectPctEl.textContent = cur.pct[idx] !== null ? formatPct(cur.pct[idx]) : "고유 단위";
+          inspectPctEl.style.color = cur.meta.color;
+        }
+        return;
+      }
+
       const focusSeries = compareState.focusedCode
-        ? compareState.series.find((s) => s.meta.code === compareState.focusedCode)
+        ? getGatewaySeries().find((s) => s.meta.code === compareState.focusedCode)
         : null;
 
       if (focusSeries) {
@@ -2162,13 +2412,13 @@
         inspectPctEl.textContent = formatPct(focusSeries.pct[idx]);
         inspectPctEl.style.color = focusSeries.meta.color;
       } else {
-        const visibleValid = compareState.series.filter(
+        const visibleValid = getGatewaySeries().filter(
           (s) => compareState.visibleCodes.has(s.meta.code) && s.lastPct !== null
         );
         visibleValid.sort((a, b) => (b.lastPct ?? -Infinity) - (a.lastPct ?? -Infinity));
         if (visibleValid.length > 0) {
           const top = visibleValid[0];
-          inspectNameEl.textContent = `전체 (${visibleValid.length}종) · 선두: ${top.meta.label}`;
+          inspectNameEl.textContent = `통합 (${visibleValid.length}종) · 선두: ${top.meta.label}`;
           inspectRawEl.textContent = formatRawValue(top.raw[idx], top.meta);
           inspectPctEl.textContent = formatPct(top.pct[idx]);
           inspectPctEl.style.color = top.meta.color;
@@ -2183,7 +2433,7 @@
 
     function renderCompareLegend() {
       compareLegend.innerHTML = "";
-      const sorted = [...compareState.series].sort(
+      const sorted = [...getGatewaySeries()].sort(
         (a, b) => (b.lastPct ?? -999999) - (a.lastPct ?? -999999)
       );
 
@@ -2311,7 +2561,7 @@
       ctx.fillStyle = chartBg;
       ctx.fillRect(0, 0, width, height);
 
-      const activeSeries = compareState.series.filter(
+      const activeSeries = getGatewaySeries().filter(
         (s) => compareState.visibleCodes.has(s.meta.code) && s.lastIdx >= 0
       );
 
@@ -2513,17 +2763,195 @@
       compareState.badgeBoxes = badgeBoxes;
     }
 
+    function renderIndividualCharts() {
+      const extras = getExtraSeries();
+      if (extras.length === 0) {
+        indivPills.innerHTML = "";
+        indivGrid.innerHTML = "";
+        return;
+      }
+      compareState.indivIndex = Math.max(0, Math.min(extras.length - 1, compareState.indivIndex));
+
+      // 모바일 선택 칩 갱신
+      indivPills.innerHTML = "";
+      extras.forEach((s, idx) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "indiv-pill-btn";
+        if (idx === compareState.indivIndex) {
+          pill.classList.add("active");
+          pill.style.backgroundColor = s.meta.color;
+        }
+        pill.textContent = s.meta.label.split(" (")[0];
+        pill.addEventListener("click", () => {
+          compareState.indivIndex = idx;
+          renderIndividualCharts();
+          updateInspectBar();
+        });
+        indivPills.appendChild(pill);
+      });
+      indivPagerStatus.textContent = `${compareState.indivIndex + 1} / ${extras.length}`;
+
+      // 이전 인스턴스/노드 초기화 후 재렌더 (중복 리스너 방지)
+      indivGrid.innerHTML = "";
+      const cs = getComputedStyle(document.documentElement);
+      const chartBg = cs.getPropertyValue("--chart-bg").trim() || "#ffffff";
+      const gridColor = cs.getPropertyValue("--chart-grid").trim() || "#e2e8f0";
+      const axisText = cs.getPropertyValue("--chart-axis-text").trim() || "#475569";
+
+      extras.forEach((s, idx) => {
+        const card = document.createElement("div");
+        card.className = "indiv-card";
+        if (idx === compareState.indivIndex) card.classList.add("active-mobile");
+
+        const head = document.createElement("div");
+        head.className = "indiv-card-head";
+        const title = document.createElement("span");
+        title.className = "indiv-card-title";
+        title.textContent = `${s.meta.label} (${s.meta.code.toUpperCase()})`;
+        const val = document.createElement("span");
+        val.className = "indiv-card-val";
+        val.style.color = s.meta.color;
+        const latestVal = s.lastRawIdx >= 0 ? s.raw[s.lastRawIdx] : null;
+        val.textContent = formatRawValue(latestVal, s.meta);
+        head.append(title, val);
+
+        const wrap = document.createElement("div");
+        wrap.className = "indiv-canvas-wrap";
+        const canvas = document.createElement("canvas");
+        wrap.appendChild(canvas);
+        card.append(head, wrap);
+        indivGrid.appendChild(card);
+
+        // 실제 레이아웃 크기 측정 후 HiDPI 그리기
+        requestAnimationFrame(() => {
+          const rect = wrap.getBoundingClientRect();
+          const width = Math.max(240, Math.floor(rect.width || 300));
+          const height = Math.max(160, Math.floor(rect.height || 190));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+
+          const ctx = canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = chartBg;
+          ctx.fillRect(0, 0, width, height);
+
+          const validVals = s.raw.filter((v) => v !== null && Number.isFinite(v));
+          if (validVals.length === 0 || compareState.dates.length === 0) {
+            ctx.fillStyle = axisText;
+            ctx.font = "600 12px -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("표시할 데이터 없음 (결측)", width / 2, height / 2);
+            return;
+          }
+
+          let minV = Math.min(...validVals);
+          let maxV = Math.max(...validVals);
+          if (s.meta.code === "fear_greed") {
+            minV = Math.min(0, minV);
+            maxV = Math.max(100, maxV);
+          }
+          const span = Math.max(1e-6, maxV - minV);
+          minV -= span * 0.12;
+          maxV += span * 0.12;
+
+          const padL = 56;
+          const padR = 14;
+          const padT = 12;
+          const padB = 24;
+          const plotW = Math.max(60, width - padL - padR);
+          const plotH = Math.max(60, height - padT - padB);
+          const n = compareState.dates.length;
+          const xAt = (i) => (n <= 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW);
+          const yAt = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+
+          ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+          ctx.textBaseline = "middle";
+          for (let g = 0; g <= 3; g += 1) {
+            const gv = minV + ((maxV - minV) * g) / 3;
+            const gy = yAt(gv);
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padL, gy);
+            ctx.lineTo(padL + plotW, gy);
+            ctx.stroke();
+
+            ctx.fillStyle = axisText;
+            ctx.textAlign = "right";
+            const gLabel = gv.toLocaleString("ko-KR", {
+              minimumFractionDigits: s.meta.decimals > 1 ? 1 : 0,
+              maximumFractionDigits: s.meta.decimals > 1 ? 1 : 0
+            });
+            ctx.fillText(gLabel, padL - 6, gy);
+          }
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = axisText;
+          const tCount = Math.min(4, n);
+          for (let t = 0; t < tCount; t += 1) {
+            const ti = tCount === 1 ? 0 : Math.round((t / (tCount - 1)) * (n - 1));
+            ctx.fillText(compareState.dates[ti].slice(5), xAt(ti), padT + plotH + 6);
+          }
+
+          ctx.strokeStyle = s.meta.color;
+          ctx.lineWidth = 2;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < n; i += 1) {
+            const v = s.raw[i];
+            if (v === null || !Number.isFinite(v)) {
+              started = false;
+              continue;
+            }
+            if (!started) {
+              ctx.moveTo(xAt(i), yAt(v));
+              started = true;
+            } else {
+              ctx.lineTo(xAt(i), yAt(v));
+            }
+          }
+          ctx.stroke();
+        });
+      });
+    }
+
     function renderCompareChart() {
+      compareState.lastLayout = null;
+      compareState.badgeBoxes = [];
       computeCompareSeries();
-      const rangeText = compareState.dates.length > 0
+      const baseNote = compareState.dates.length > 0
         ? `${compareState.dates[0]} ~ ${compareState.dates[compareState.dates.length - 1]} (${compareState.dates.length}건)`
         : "표시할 기간 데이터 없음";
-      compareMetaNote.textContent = compareState.configLoadWarn
-        ? `${rangeText} · ${compareState.configLoadWarn}`
-        : rangeText;
-      renderCompareLegend();
-      updateInspectBar();
-      drawCompareCanvas();
+      const extras = [];
+      if (compareState.configLoadWarn) extras.push(compareState.configLoadWarn);
+      if (compareState.activeTab === "integrated" && compareState.skippedZeroCodes.length > 0) {
+        extras.push(`기준값 0/결측 제외: ${compareState.skippedZeroCodes.join(", ")}`);
+      }
+      compareMetaNote.textContent = extras.length > 0 ? `${baseNote} · ${extras.join(" · ")}` : baseNote;
+
+      const isIntegrated = compareState.activeTab === "integrated";
+      compareIntegratedPanel.hidden = !isIntegrated;
+      compareIndividualPanel.hidden = isIntegrated;
+      compareTabBar.querySelectorAll(".compare-tab-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-tab") === compareState.activeTab;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+
+      if (isIntegrated) {
+        renderCompareLegend();
+        updateInspectBar();
+        drawCompareCanvas();
+      } else {
+        renderIndividualCharts();
+        updateInspectBar();
+      }
     }
 
     function getCanvasPoint(e) {
@@ -2553,7 +2981,7 @@
 
       let bestCode = null;
       let bestDist = Infinity;
-      for (const s of compareState.series) {
+      for (const s of getGatewaySeries()) {
         if (!compareState.visibleCodes.has(s.meta.code)) continue;
         const v = s.pct[nearestIdx];
         if (v === null) continue;
@@ -2580,21 +3008,27 @@
 
     function exportCompareCsv() {
       const dates = compareState.dates;
-      const active = compareState.series.filter((s) => compareState.visibleCodes.has(s.meta.code));
-      if (dates.length === 0 || active.length === 0) return;
+      const gatewaySeries = getGatewaySeries();
+      const extraSeries = getExtraSeries();
+      if (dates.length === 0 || (gatewaySeries.length === 0 && extraSeries.length === 0)) return;
 
+      // 통합 6종 정규화 % 열 + 개별 4종 원본 값 열 분리 저장
       const headers = ["date"];
-      for (const s of active) {
+      for (const s of gatewaySeries) {
+        headers.push(`${s.meta.code}_norm_pct`);
+      }
+      for (const s of extraSeries) {
         headers.push(`${s.meta.code}_raw`);
-        headers.push(`${s.meta.code}_pct`);
       }
 
       const rows = [headers.join(",")];
       for (let i = 0; i < dates.length; i += 1) {
         const cols = [dates[i]];
-        for (const s of active) {
-          cols.push(s.raw[i] === null ? "" : String(s.raw[i]));
-          cols.push(s.pct[i] === null ? "" : s.pct[i].toFixed(4));
+        for (const s of gatewaySeries) {
+          cols.push(s.pct[i] === null || !Number.isFinite(s.pct[i]) ? "" : s.pct[i].toFixed(4));
+        }
+        for (const s of extraSeries) {
+          cols.push(s.raw[i] === null || !Number.isFinite(s.raw[i]) ? "" : String(s.raw[i]));
         }
         rows.push(cols.join(","));
       }
@@ -2609,6 +3043,54 @@
       a.remove();
       URL.revokeObjectURL(url);
     }
+
+    // 탭 전환: [통합 비교(6종)] <-> [개별 지표(4종)]
+    compareTabBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".compare-tab-btn");
+      if (!btn) return;
+      const nextTab = btn.getAttribute("data-tab");
+      if (nextTab !== "integrated" && nextTab !== "individual") return;
+      compareState.activeTab = nextTab;
+      compareState.focusedCode = null;
+      compareState.scrubIndex = null;
+      renderCompareChart();
+    });
+
+    indivPrevBtn.addEventListener("click", () => {
+      const total = getExtraMeta().length || 4;
+      compareState.indivIndex = (compareState.indivIndex - 1 + total) % total;
+      renderIndividualCharts();
+      updateInspectBar();
+    });
+
+    indivNextBtn.addEventListener("click", () => {
+      const total = getExtraMeta().length || 4;
+      compareState.indivIndex = (compareState.indivIndex + 1) % total;
+      renderIndividualCharts();
+      updateInspectBar();
+    });
+
+    // 모바일 개별 지표 카드 좌우 스와이프 전환
+    let indivTouchStartX = null;
+    indivGrid.addEventListener("touchstart", (e) => {
+      if (e.changedTouches && e.changedTouches.length === 1) {
+        indivTouchStartX = e.changedTouches[0].clientX;
+      }
+    }, { passive: true });
+    indivGrid.addEventListener("touchend", (e) => {
+      if (indivTouchStartX === null || !e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - indivTouchStartX;
+      indivTouchStartX = null;
+      if (Math.abs(dx) < 40) return;
+      const total = getExtraMeta().length || 4;
+      if (dx < 0) {
+        compareState.indivIndex = (compareState.indivIndex + 1) % total;
+      } else {
+        compareState.indivIndex = (compareState.indivIndex - 1 + total) % total;
+      }
+      renderIndividualCharts();
+      updateInspectBar();
+    }, { passive: true });
 
     openCompareBtn.addEventListener("click", openCompareModal);
     closeCompareTopBtn.addEventListener("click", closeCompareModal);
@@ -2687,7 +3169,11 @@
 
     window.addEventListener("resize", () => {
       if (!compareModal.hidden) {
-        drawCompareCanvas();
+        if (compareState.activeTab === "integrated") {
+          drawCompareCanvas();
+        } else {
+          renderIndividualCharts();
+        }
       }
     });
 
