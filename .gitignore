@@ -1,4 +1,4 @@
-﻿# 환경 변수 및 인증 파일
+# 환경 변수 및 인증 파일
 .env
 .env.*
 secrets/
@@ -24,3 +24,4 @@ Raw Data/
 # OS 임시 파일
 .DS_Store
 Thumbs.db
+*.gsheet
