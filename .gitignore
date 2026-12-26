@@ -16,10 +16,13 @@ inbox/
 backups/
 archive_pdf/
 Raw Data/
+*.bak
+*.tmp
 
 # 에이전트 규칙 및 설정
 .agents/
 .agent/
+AGENTS.local.md
 
 # OS 임시 파일
 .DS_Store

@@ -2,7 +2,7 @@
 
 trigger: model\_decision
 
-description: "PDF 슬라이드 변환, macro\_history.json 누적 저장, 12종 거시경제 지표 및 급변·결측 처리 시 적용"
+description: "PDF 슬라이드 변환, macro\_history.json 누적 저장, 10대 거시경제 지표 및 급변·결측 처리 시 적용"
 
 \---
 
@@ -12,7 +12,7 @@ description: "PDF 슬라이드 변환, macro\_history.json 누적 저장, 12종 
 
 
 
-1\. 추적 지표 12종: US10Y, US2Y, DXY, USDKRW, VIX, MOVE, WTI, 금(GOLD), 구리(COPPER), S\&P 500(SPX), 나스닥(NASDAQ), 코스피(KOSPI).
+1\. 추적 지표 10종: US10Y, DXY, WTI, GOLD, SPX, HYG, BTC, VIX, FEAR\_GREED, MOVE (KST 06:00 스냅샷 기준).
 
 2\. 비파괴 누적 원칙: data/macro\_history.json 은 기존 records 를 삭제·덮어쓰지 않고 신규 날짜만 추가한다. 저장 시 임시 파일에 먼저 쓴 뒤 os.replace() 로 원자적 교체한다.
 
