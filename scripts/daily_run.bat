@@ -36,6 +36,8 @@ if exist .\.venv\Scripts\python.exe (
 )
 if errorlevel 1 (
     echo [WARN] pdf_to_slides.py failed. Check logs\pdf_sync.log
+    if not exist logs mkdir logs
+    echo [%DATE% %TIME%] [WARN] pdf_to_slides.py failed >> logs\daily_run.log
 )
 
 echo [3/4] Stage slide outputs only (archive/, data/slides_manifest.json)
