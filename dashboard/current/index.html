@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>MarketArchive v0.2</title>
+  <title>시황 요약 Ver 0.2</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -110,6 +110,8 @@
       background: var(--accent-soft);
       color: var(--accent);
       white-space: nowrap;
+      cursor: default;
+      user-select: none;
     }
 
     .badge.ok {
@@ -403,14 +405,18 @@
       color: var(--muted);
     }
 
-    /* 시황 슬라이드 뷰어: 모바일 넓은 가로 폭 확보 */
+    /* 시황 슬라이드 뷰어: 균일한 상하 여백 및 모바일 넓은 가로 폭 확보 */
     .slide-panel {
-      padding: 10px 6px 12px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .slide-panel .section-head,
     .slide-panel .slide-nav {
-      padding: 0 6px;
+      padding: 0;
+      margin: 0;
     }
 
     .slide-stage {
@@ -445,7 +451,7 @@
     }
 
     .slide-nav {
-      margin-top: 10px;
+      margin-top: 0;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       gap: 8px;
@@ -465,34 +471,54 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+      align-items: stretch;
     }
 
     .metric-card {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 10px;
+      padding: 12px;
       background: var(--surface-alt);
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 104px;
+      height: 100%;
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .metric-badges {
+      display: inline-flex;
+      align-items: center;
       gap: 4px;
-      min-height: 86px;
+      flex-shrink: 0;
     }
 
     .metric-label {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text);
       line-height: 1.3;
+      min-width: 0;
+      word-break: keep-all;
     }
 
-    .metric-code {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
+    .metric-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
     .metric-value {
-      margin-top: 4px;
+      margin-top: 0;
       font-size: 22px;
       font-weight: 800;
       color: var(--text);
@@ -507,25 +533,27 @@
     }
 
     .metric-flag {
-      display: inline-block;
-      align-self: flex-start;
-      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
       padding: 2px 6px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
       background: var(--warn-bg);
       color: var(--warn-text);
     }
 
     .metric-rating {
-      display: inline-block;
-      align-self: flex-start;
-      margin-top: 2px;
-      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     .metric-rating.extreme-fear {
@@ -597,13 +625,24 @@
       }
 
       .metrics-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 10px;
+      }
+
+      #gatewayGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      #extraGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (min-width: 900px) {
-      .metrics-grid {
+      #gatewayGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      #extraGrid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
@@ -785,50 +824,179 @@
       color: var(--muted);
     }
 
-    /* 차트 위 고정 헤더 바 (손가락 가림 방지) */
-    .compare-inspect-bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
+    /* 달력 날짜 범위 선택 팝업 */
+    .range-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .range-picker-toggle {
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
-      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
     }
 
-    @media (min-width: 640px) {
-      .compare-inspect-bar {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
+    .range-picker-toggle.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
-    .inspect-item {
+    .range-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 1200;
+      width: min(300px, calc(100vw - 40px));
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
       display: flex;
       flex-direction: column;
-      min-width: 0;
+      gap: 10px;
     }
 
-    .inspect-label {
-      font-size: 11px;
+    .range-popover[hidden] {
+      display: none !important;
+    }
+
+    .range-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .range-field label {
+      font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
     }
 
-    .inspect-value {
+    .range-field input[type="date"] {
+      width: 100%;
+      min-height: 38px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .range-input-row {
+      display: grid;
+      grid-template-columns: 1fr 38px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .range-field input[type="text"] {
+      width: 100%;
+      min-height: 38px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-cal-btn {
+      min-height: 38px;
+      min-width: 38px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .range-native-date {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .range-error-msg {
+      margin: 0;
+      font-size: 11px;
+      color: var(--err-text);
+    }
+
+    .range-popover-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .range-apply-btn {
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
       font-size: 13px;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .range-reset-btn {
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
       color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 스크러빙 중에만 차트 상단 중앙에 잠깐 표시되는 1줄 필 */
+    .compare-scrub-pill {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 700;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .compare-scrub-pill[hidden] {
+      display: none !important;
     }
 
     .compare-canvas-wrap {
       position: relative;
       width: 100%;
       height: 310px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      border-radius: 10px;
       background: var(--chart-bg);
       overflow: hidden;
       touch-action: pan-y;
@@ -848,66 +1016,51 @@
       cursor: crosshair;
     }
 
-    .compare-empty {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
-      font-size: 14px;
-      color: var(--muted);
-      pointer-events: none;
-    }
-
+    /* 첨부 시안 스타일 2행×3열 심플 범례 박스 */
     .compare-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
     }
 
+    @media (min-width: 480px) {
+      .compare-legend {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
     .compare-chip {
+      min-height: 28px;
+      padding: 2px 4px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
     }
 
     .compare-chip.hidden-series {
-      opacity: 0.42;
+      opacity: 0.35;
       text-decoration: line-through;
     }
 
     .compare-chip.focused {
-      box-shadow: 0 0 0 2px var(--accent);
+      background: var(--accent-soft);
     }
 
     .compare-chip.dimmed {
-      opacity: 0.32;
-    }
-
-    .chip-main-btn {
-      min-height: 24px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
+      opacity: 0.35;
     }
 
     .chip-dot {
@@ -919,21 +1072,7 @@
 
     .chip-pct {
       font-variant-numeric: tabular-nums;
-      opacity: 0.9;
-    }
-
-    .chip-eye-btn {
-      min-height: 22px;
-      min-width: 22px;
-      padding: 0 3px;
-      border: 0;
-      border-left: 1px solid var(--border);
-      border-radius: 0;
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      margin-left: 2px;
     }
 
     .compare-actions {
@@ -1099,6 +1238,31 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .indiv-scrub-pill {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      max-width: calc(100% - 12px);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .indiv-scrub-pill[hidden] {
+      display: none !important;
+    }
+
     .indiv-canvas-wrap {
       position: relative;
       width: 100%;
@@ -1125,7 +1289,32 @@
         display: flex;
       }
 
-      .indiv-canvas-wrap {
+      .indiv-scrub-pill {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      max-width: calc(100% - 12px);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .indiv-scrub-pill[hidden] {
+      display: none !important;
+    }
+
+    .indiv-canvas-wrap {
         height: 190px;
       }
     }
@@ -1136,13 +1325,13 @@
     <!-- 상단 헤더 및 날짜 선택 -->
     <section class="panel" aria-label="날짜 선택">
       <div class="header-top">
-        <h1>MarketArchive v0.1</h1>
+        <h1>시황 요약 Ver 0.2</h1>
         <div class="header-actions">
           <div class="theme-toggle" role="group" aria-label="화면 테마 선택">
             <button id="themeDayBtn" type="button" class="theme-btn" data-theme="day" aria-pressed="true">Day</button>
             <button id="themeNightBtn" type="button" class="theme-btn" data-theme="night" aria-pressed="false">Night</button>
           </div>
-          <span id="statusBadge" class="badge">불러오는 중</span>
+          <span id="statusBadge" class="badge" aria-live="polite">불러오는 중</span>
         </div>
       </div>
 
@@ -1169,11 +1358,6 @@
         </div>
       </div>
 
-      <div class="mode-row">
-        <span id="recordNote" class="meta">데이터 파일: data/macro_history.json</span>
-        <button id="toggleSampleBtn" type="button" class="btn-subtle">샘플 미리보기</button>
-      </div>
-
       <p id="noticeBox" class="notice" hidden></p>
     </section>
 
@@ -1181,7 +1365,6 @@
     <section class="panel slide-panel" aria-label="시황 슬라이드 뷰어">
       <div class="section-head">
         <h2>시황 슬라이드</h2>
-        <span id="slideFileMeta" class="meta">-</span>
       </div>
 
       <div id="slideStage" class="slide-stage">
@@ -1237,41 +1420,48 @@
         <div id="comparePeriodBar" class="compare-period-bar" role="tablist" aria-label="비교 기간 선택">
           <button type="button" class="period-btn" data-period="1d" role="tab" aria-selected="false">1일</button>
           <button type="button" class="period-btn active" data-period="1w" role="tab" aria-selected="true">1주</button>
-          <button type="button" class="period-btn" data-period="1m" role="tab" aria-selected="false">1개월</button>
           <button type="button" class="period-btn" data-period="3m" role="tab" aria-selected="false">3개월</button>
+          <button type="button" class="period-btn" data-period="1y" role="tab" aria-selected="false">1년</button>
           <button type="button" class="period-btn" data-period="all" role="tab" aria-selected="false">전체</button>
+          <div class="range-picker-wrap">
+            <button id="rangePickerToggle" type="button" class="range-picker-toggle" aria-expanded="false" aria-controls="rangePopover">범위 선택</button>
+            <div id="rangePopover" class="range-popover" hidden role="dialog" aria-label="비교 날짜 범위 설정">
+              <div class="range-field">
+                <label for="rangeStartInput">시작일 (YYYY-MM-DD)</label>
+                <div class="range-input-row">
+                  <input id="rangeStartInput" type="text" inputmode="numeric" maxlength="10" placeholder="예: 2020-03-01" autocomplete="off">
+                  <button id="rangeStartCalBtn" type="button" class="range-cal-btn" aria-label="시작일 달력 열기">📅</button>
+                  <input id="rangeStartNative" type="date" class="range-native-date" tabindex="-1" aria-hidden="true">
+                </div>
+              </div>
+              <div class="range-field">
+                <label for="rangeEndInput">종료일 (YYYY-MM-DD)</label>
+                <div class="range-input-row">
+                  <input id="rangeEndInput" type="text" inputmode="numeric" maxlength="10" placeholder="예: 2026-12-26" autocomplete="off">
+                  <button id="rangeEndCalBtn" type="button" class="range-cal-btn" aria-label="종료일 달력 열기">📅</button>
+                  <input id="rangeEndNative" type="date" class="range-native-date" tabindex="-1" aria-hidden="true">
+                </div>
+              </div>
+              <p id="rangeErrorMsg" class="range-error-msg" hidden></p>
+              <div class="range-popover-actions">
+                <button id="rangeResetBtn" type="button" class="range-reset-btn">닫기</button>
+                <button id="rangeApplyBtn" type="button" class="range-apply-btn">적용</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <span id="compareMetaNote" class="compare-meta-note">기준 데이터 준비 중</span>
-      </div>
-
-      <div class="compare-inspect-bar" aria-live="polite">
-        <div class="inspect-item">
-          <span class="inspect-label">기준일</span>
-          <span id="inspectDate" class="inspect-value">-</span>
-        </div>
-        <div class="inspect-item">
-          <span class="inspect-label">선택 지표명</span>
-          <span id="inspectName" class="inspect-value">전체 보기</span>
-        </div>
-        <div class="inspect-item">
-          <span class="inspect-label">원본 수치</span>
-          <span id="inspectRaw" class="inspect-value">-</span>
-        </div>
-        <div class="inspect-item">
-          <span class="inspect-label">누적 변동률(%)</span>
-          <span id="inspectPct" class="inspect-value">-</span>
-        </div>
+        <span id="compareMetaNote" class="compare-meta-note"></span>
       </div>
 
       <div id="compareTabBar" class="compare-tab-bar" role="tablist" aria-label="차트 보기 모드">
-        <button type="button" class="compare-tab-btn active" data-tab="integrated" role="tab" aria-selected="true">통합 비교 (6종)</button>
+        <button type="button" class="compare-tab-btn active" data-tab="integrated" role="tab" aria-selected="true">길목 지표 (6종)</button>
         <button type="button" class="compare-tab-btn" data-tab="individual" role="tab" aria-selected="false">개별 지표 (4종)</button>
       </div>
 
       <div id="compareIntegratedPanel">
         <div id="compareCanvasWrap" class="compare-canvas-wrap">
           <canvas id="compareCanvas"></canvas>
-          <div id="compareEmpty" class="compare-empty" hidden>표시할 비교 데이터가 없습니다.</div>
+          <div id="compareScrubPill" class="compare-scrub-pill" hidden aria-live="polite"></div>
         </div>
 
         <div id="compareLegend" class="compare-legend" aria-label="지표 범례 및 표시 토글" style="margin-top: 10px;"></div>
@@ -1329,6 +1519,7 @@
     };
 
     const DATA_URL = "../../data/macro_history.json";
+    const TEN_YEAR_CSV_URL = "../../data/macro_10y.csv";
     const INDICATORS_CONFIG_URL = "../../config/indicators.json";
     const ARCHIVE_BASE = "../../archive";
     const MAX_SLIDE_PROBE = 50;
@@ -1550,13 +1741,13 @@
       const card = document.createElement("article");
       card.className = "metric-card";
 
+      const head = document.createElement("div");
+      head.className = "metric-head";
+
       const label = document.createElement("div");
       label.className = "metric-label";
       label.textContent = INDICATOR_LABELS[code] || code;
-
-      const codeEl = document.createElement("div");
-      codeEl.className = "metric-code";
-      codeEl.textContent = code;
+      head.appendChild(label);
 
       const valEl = document.createElement("div");
       const rawVal = metricMap[code];
@@ -1572,17 +1763,8 @@
         valEl.textContent = formatted;
       }
 
-      card.appendChild(label);
-      card.appendChild(codeEl);
-      card.appendChild(valEl);
-
-      const chg = formatChange(code, changesMap[code]);
-      if (chg) {
-        const chgEl = document.createElement("div");
-        chgEl.className = "metric-change" + (chg.cls ? " " + chg.cls : "");
-        chgEl.textContent = `전일 대비 ${chg.text}`;
-        card.appendChild(chgEl);
-      }
+      const badgesWrap = document.createElement("div");
+      badgesWrap.className = "metric-badges";
 
       const itemMeta = metaMap[code] && typeof metaMap[code] === "object" ? metaMap[code] : null;
       if (code === "fear_greed" && itemMeta && itemMeta.rating && formatted !== null && formatted !== "N/A") {
@@ -1592,7 +1774,7 @@
           const ratingEl = document.createElement("span");
           ratingEl.className = `metric-rating ${ratingInfo.cls}`;
           ratingEl.textContent = ratingInfo.label;
-          card.appendChild(ratingEl);
+          badgesWrap.appendChild(ratingEl);
         }
       }
 
@@ -1600,24 +1782,27 @@
         const flagEl = document.createElement("span");
         flagEl.className = "metric-flag";
         flagEl.textContent = String(flagsMap[code]);
-        card.appendChild(flagEl);
+        badgesWrap.appendChild(flagEl);
       }
 
-      const closeDate = (itemMeta && itemMeta.close_date) || asOfDatesMap[code] || "";
-      const sourceText = itemMeta && itemMeta.source ? String(itemMeta.source) : "";
-      const isFfill = Boolean(itemMeta && itemMeta.is_ffill);
-      const captionParts = [];
-      if (closeDate) captionParts.push(`기준 ${closeDate}`);
-      if (isFfill) captionParts.push("ffill");
-      if (sourceText) captionParts.push(sourceText);
-
-      if (captionParts.length > 0) {
-        const captionEl = document.createElement("div");
-        captionEl.className = "metric-caption";
-        captionEl.textContent = captionParts.join(" · ");
-        card.appendChild(captionEl);
+      if (badgesWrap.childNodes.length > 0) {
+        head.appendChild(badgesWrap);
       }
 
+      const body = document.createElement("div");
+      body.className = "metric-body";
+      body.appendChild(valEl);
+
+      const chg = formatChange(code, changesMap[code]);
+      if (chg) {
+        const chgEl = document.createElement("div");
+        chgEl.className = "metric-change" + (chg.cls ? " " + chg.cls : "");
+        chgEl.textContent = `전일 대비 ${chg.text}`;
+        body.appendChild(chgEl);
+      }
+
+      card.appendChild(head);
+      card.appendChild(body);
       return card;
     }
 
@@ -1782,7 +1967,7 @@
           : "표시할 슬라이드가 없습니다. 날짜를 선택하거나 샘플 미리보기를 열어 확인하세요.";
         slideStage.appendChild(placeholder);
         slideCounter.textContent = "0 / 0";
-        slideFileMeta.textContent = "-";
+        if (slideFileMeta) slideFileMeta.textContent = "-";
         prevSlideBtn.disabled = true;
         nextSlideBtn.disabled = true;
         return;
@@ -1805,7 +1990,7 @@
       slideStage.appendChild(img);
 
       slideCounter.textContent = `${state.slideIndex + 1} / ${total}`;
-      slideFileMeta.textContent = current.name;
+      if (slideFileMeta) slideFileMeta.textContent = current.name;
       prevSlideBtn.disabled = state.slideIndex === 0;
       nextSlideBtn.disabled = state.slideIndex === total - 1;
     }
@@ -1877,9 +2062,11 @@
     async function selectDate(date) {
       state.selectedDate = date || "";
       const record = getCurrentRecord();
-      recordNote.textContent = record && record.note
-        ? record.note
-        : (state.isSampleMode ? "샘플 미리보기 모드" : "데이터 파일: data/macro_history.json");
+      if (recordNote) {
+        recordNote.textContent = record && record.note
+          ? record.note
+          : (state.isSampleMode ? "샘플 미리보기 모드" : "데이터 파일: data/macro_history.json");
+      }
       renderDateControls();
       renderMetrics();
       await loadSlidesForRecord(record);
@@ -1920,7 +2107,9 @@
         state.records = Array.from(recordByDate.values())
           .sort((a, b) => b.date.localeCompare(a.date));
       }
-      toggleSampleBtn.textContent = state.isSampleMode ? "실데이터로 복귀" : "샘플 미리보기";
+      if (toggleSampleBtn) {
+        toggleSampleBtn.textContent = state.isSampleMode ? "실데이터로 복귀" : "샘플 미리보기";
+      }
 
       // 날짜 선택 초기화: URL ?date=YYYY-MM-DD 우선 -> KST 오늘 -> 최신 가용 날짜 폴백
       const queryDate = new URLSearchParams(window.location.search).get("date") || "";
@@ -2074,10 +2263,12 @@
       }
     });
 
-    toggleSampleBtn.addEventListener("click", () => {
-      state.isSampleMode = !state.isSampleMode;
-      applyActiveDataset();
-    });
+    if (toggleSampleBtn) {
+      toggleSampleBtn.addEventListener("click", () => {
+        state.isSampleMode = !state.isSampleMode;
+        applyActiveDataset();
+      });
+    }
 
     // 모바일 터치 스와이프 지원
     let touchStartX = null;
@@ -2171,13 +2362,9 @@
     const compareMetaNote = document.getElementById("compareMetaNote");
     const compareCanvasWrap = document.getElementById("compareCanvasWrap");
     const compareCanvas = document.getElementById("compareCanvas");
-    const compareEmpty = document.getElementById("compareEmpty");
+    const compareScrubPill = document.getElementById("compareScrubPill");
     const compareLegend = document.getElementById("compareLegend");
     const exportCompareCsvBtn = document.getElementById("exportCompareCsvBtn");
-    const inspectDateEl = document.getElementById("inspectDate");
-    const inspectNameEl = document.getElementById("inspectName");
-    const inspectRawEl = document.getElementById("inspectRaw");
-    const inspectPctEl = document.getElementById("inspectPct");
 
     const HIT_RADIUS_PX = 18; // 요구 사양: hitRadius >= 16px
     const compareTabBar = document.getElementById("compareTabBar");
@@ -2188,11 +2375,27 @@
     const indivNextBtn = document.getElementById("indivNextBtn");
     const indivPagerStatus = document.getElementById("indivPagerStatus");
     const indivGrid = document.getElementById("indivGrid");
+    const rangePickerToggle = document.getElementById("rangePickerToggle");
+    const rangePopover = document.getElementById("rangePopover");
+    const rangeStartInput = document.getElementById("rangeStartInput");
+    const rangeEndInput = document.getElementById("rangeEndInput");
+    const rangeStartCalBtn = document.getElementById("rangeStartCalBtn");
+    const rangeEndCalBtn = document.getElementById("rangeEndCalBtn");
+    const rangeStartNative = document.getElementById("rangeStartNative");
+    const rangeEndNative = document.getElementById("rangeEndNative");
+    const rangeErrorMsg = document.getElementById("rangeErrorMsg");
+    const rangeApplyBtn = document.getElementById("rangeApplyBtn");
+    const rangeResetBtn = document.getElementById("rangeResetBtn");
 
     const compareState = {
       activeTab: "integrated", // "integrated" (6종) | "individual" (4종)
       indivIndex: 0,
       period: "1w",
+      customStart: null,
+      customEnd: null,
+      tenYearRecords: null,
+      tenYearLoading: false,
+      tenYearError: null,
       metaList: DEFAULT_INDICATORS.map((code) => ({
         code,
         section: GATEWAY_INDICATORS.includes(code) ? "gateway" : "extra",
@@ -2262,21 +2465,83 @@
       rebuildMetaMap();
     }
 
+    function parseTenYearCsv(text) {
+      const cleaned = text.replace(/^\uFEFF/, "");
+      const lines = cleaned.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const dateIdx = headers.indexOf("date");
+      if (dateIdx < 0) return [];
+      const codeCols = {};
+      for (const code of DEFAULT_INDICATORS) {
+        const ci = headers.indexOf(code);
+        if (ci >= 0) codeCols[code] = ci;
+      }
+      const rows = [];
+      for (let i = 1; i < lines.length; i += 1) {
+        const cols = lines[i].split(",");
+        const d = (cols[dateIdx] || "").trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+        const metrics = {};
+        for (const [code, ci] of Object.entries(codeCols)) {
+          const raw = (cols[ci] || "").trim();
+          const num = raw === "" ? NaN : Number(raw);
+          metrics[code] = Number.isFinite(num) ? num : null;
+        }
+        rows.push({ date: d, metrics });
+      }
+      return rows;
+    }
+
+    async function ensureTenYearData() {
+      if (compareState.tenYearRecords !== null || compareState.tenYearLoading || state.isSampleMode) return;
+      compareState.tenYearLoading = true;
+      compareState.tenYearError = null;
+      try {
+        const res = await fetch(`${TEN_YEAR_CSV_URL}?_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        compareState.tenYearRecords = parseTenYearCsv(text);
+      } catch (err) {
+        compareState.tenYearRecords = [];
+        compareState.tenYearError = `10년치 CSV 로드 실패(${err.message})`;
+      } finally {
+        compareState.tenYearLoading = false;
+      }
+      if (!compareModal.hidden) {
+        renderCompareChart();
+      }
+    }
+
     function getSortedAscRecords() {
-      return [...state.records]
-        .filter((r) => r && r.date && r.metrics)
-        .sort((a, b) => a.date.localeCompare(b.date));
+      // macro_10y.csv (10년치) + macro_history.json (최신 누적본 우선 덮어쓰기)
+      const byDate = new Map();
+      if (!state.isSampleMode && Array.isArray(compareState.tenYearRecords)) {
+        for (const r of compareState.tenYearRecords) {
+          if (r && r.date && r.metrics) byDate.set(r.date, r);
+        }
+      }
+      for (const r of state.records) {
+        if (r && r.date && r.metrics) byDate.set(r.date, r);
+      }
+      return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
     }
 
     function sliceRecordsByPeriod(ascRecords, period) {
       if (ascRecords.length === 0) return [];
+      if (period === "custom" && (compareState.customStart || compareState.customEnd)) {
+        const start = compareState.customStart || ascRecords[0].date;
+        const end = compareState.customEnd || ascRecords[ascRecords.length - 1].date;
+        const filtered = ascRecords.filter((r) => r.date >= start && r.date <= end);
+        return filtered;
+      }
       if (period === "all") return ascRecords;
       if (period === "1d") {
         return ascRecords.length >= 2 ? ascRecords.slice(-2) : ascRecords.slice(-1);
       }
       const latestStr = ascRecords[ascRecords.length - 1].date;
       const latestDate = new Date(`${latestStr}T00:00:00Z`);
-      const daysMap = { "1w": 7, "1m": 31, "3m": 92 };
+      const daysMap = { "1w": 7, "1m": 31, "3m": 92, "1y": 366 };
       const days = daysMap[period] || 7;
       const cutoff = new Date(latestDate.getTime() - days * 86400000);
       const filtered = ascRecords.filter((r) => new Date(`${r.date}T00:00:00Z`) >= cutoff);
@@ -2373,61 +2638,56 @@
       return `${val.toLocaleString("ko-KR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unit}`;
     }
 
-    function shortBadgeText(meta, pctVal) {
-      const codeShort = meta.code.toUpperCase();
-      return `${meta.label.split(" (")[0]} ${codeShort} ${formatPct(pctVal)}`;
+    // 길목 지표 차트 영문 표기 (SPX -> US500, 중복 없음)
+    function shortCodeLabel(meta) {
+      const code = String(meta.code || "").toLowerCase();
+      if (code === "spx") return "US500";
+      return code.toUpperCase();
     }
 
+    // 하단 범례용 한글 + 티커 병기 (WTI 등 중복 방지)
+    function legendLabel(meta) {
+      const baseName = String(meta.label || "").split(" (")[0].trim();
+      const ticker = shortCodeLabel(meta);
+      if (!baseName) return ticker;
+      if (baseName.toUpperCase().includes(ticker)) return baseName;
+      return `${baseName} ${ticker}`;
+    }
+
+    function shortBadgeText(meta, pctVal) {
+      return `${shortCodeLabel(meta)} ${formatPct(pctVal)}`;
+    }
+
+    // 스크러빙 중에만 차트 상단 중앙 1줄 필 표시 (평소엔 숨김)
     function updateInspectBar() {
+      if (!compareScrubPill) return;
       const dates = compareState.dates;
-      if (dates.length === 0) {
-        inspectDateEl.textContent = "-";
-        inspectNameEl.textContent = "데이터 없음";
-        inspectRawEl.textContent = "-";
-        inspectPctEl.textContent = "-";
+      if (!compareState.isDragging || compareState.scrubIndex === null || dates.length === 0 || compareState.activeTab !== "integrated") {
+        compareScrubPill.hidden = true;
         return;
       }
-      const idx = compareState.scrubIndex !== null ? compareState.scrubIndex : dates.length - 1;
-      inspectDateEl.textContent = dates[idx] || "-";
-
-      if (compareState.activeTab === "individual") {
-        const extras = getExtraSeries();
-        const cur = extras[compareState.indivIndex] || extras[0];
-        if (cur) {
-          inspectNameEl.textContent = `${cur.meta.label} (${cur.meta.code.toUpperCase()})`;
-          inspectRawEl.textContent = formatRawValue(cur.raw[idx], cur.meta);
-          inspectPctEl.textContent = cur.pct[idx] !== null ? formatPct(cur.pct[idx]) : "고유 단위";
-          inspectPctEl.style.color = cur.meta.color;
-        }
-        return;
-      }
-
+      const idx = compareState.scrubIndex;
+      const d = dates[idx] || "";
       const focusSeries = compareState.focusedCode
         ? getGatewaySeries().find((s) => s.meta.code === compareState.focusedCode)
         : null;
 
       if (focusSeries) {
-        inspectNameEl.textContent = `${focusSeries.meta.label} (${focusSeries.meta.code.toUpperCase()})`;
-        inspectRawEl.textContent = formatRawValue(focusSeries.raw[idx], focusSeries.meta);
-        inspectPctEl.textContent = formatPct(focusSeries.pct[idx]);
-        inspectPctEl.style.color = focusSeries.meta.color;
+        compareScrubPill.textContent = `${d} · ${shortCodeLabel(focusSeries.meta)} ${formatRawValue(focusSeries.raw[idx], focusSeries.meta)} (${formatPct(focusSeries.pct[idx])})`;
+        compareScrubPill.hidden = false;
+        return;
+      }
+
+      const visibleValid = getGatewaySeries().filter(
+        (s) => compareState.visibleCodes.has(s.meta.code) && s.pct[idx] !== null
+      );
+      visibleValid.sort((a, b) => (b.pct[idx] ?? -Infinity) - (a.pct[idx] ?? -Infinity));
+      if (visibleValid.length > 0) {
+        const top = visibleValid[0];
+        compareScrubPill.textContent = `${d} · ${shortCodeLabel(top.meta)} ${formatPct(top.pct[idx])}`;
+        compareScrubPill.hidden = false;
       } else {
-        const visibleValid = getGatewaySeries().filter(
-          (s) => compareState.visibleCodes.has(s.meta.code) && s.lastPct !== null
-        );
-        visibleValid.sort((a, b) => (b.lastPct ?? -Infinity) - (a.lastPct ?? -Infinity));
-        if (visibleValid.length > 0) {
-          const top = visibleValid[0];
-          inspectNameEl.textContent = `통합 (${visibleValid.length}종) · 선두: ${top.meta.label}`;
-          inspectRawEl.textContent = formatRawValue(top.raw[idx], top.meta);
-          inspectPctEl.textContent = formatPct(top.pct[idx]);
-          inspectPctEl.style.color = top.meta.color;
-        } else {
-          inspectNameEl.textContent = "표시 지표 없음";
-          inspectRawEl.textContent = "-";
-          inspectPctEl.textContent = "-";
-          inspectPctEl.style.color = "";
-        }
+        compareScrubPill.hidden = true;
       }
     }
 
@@ -2443,46 +2703,26 @@
         const isFocused = compareState.focusedCode === code;
         const isDimmed = compareState.focusedCode !== null && !isFocused;
 
-        const chip = document.createElement("div");
+        const chip = document.createElement("button");
+        chip.type = "button";
         chip.className = "compare-chip";
         if (!isVisible) chip.classList.add("hidden-series");
         if (isFocused) chip.classList.add("focused");
         if (isDimmed && isVisible) chip.classList.add("dimmed");
+        chip.title = "클릭하여 지표 표시/숨김 토글";
 
-        const mainBtn = document.createElement("button");
-        mainBtn.type = "button";
-        mainBtn.className = "chip-main-btn";
-        mainBtn.title = "클릭하여 해당 지표 강조/해제";
         const dot = document.createElement("span");
         dot.className = "chip-dot";
         dot.style.backgroundColor = s.meta.color;
         const name = document.createElement("span");
-        name.textContent = s.meta.label.split(" (")[0];
+        name.textContent = legendLabel(s.meta);
         const pctSpan = document.createElement("span");
         pctSpan.className = "chip-pct";
         pctSpan.style.color = isVisible ? s.meta.color : "";
         pctSpan.textContent = s.lastPct !== null ? formatPct(s.lastPct) : "결측";
-        mainBtn.append(dot, name, pctSpan);
+        chip.append(dot, name, pctSpan);
 
-        mainBtn.addEventListener("click", () => {
-          if (!compareState.visibleCodes.has(code)) {
-            compareState.visibleCodes.add(code);
-            compareState.focusedCode = code;
-          } else {
-            compareState.focusedCode = compareState.focusedCode === code ? null : code;
-          }
-          renderCompareLegend();
-          updateInspectBar();
-          drawCompareCanvas();
-        });
-
-        const eyeBtn = document.createElement("button");
-        eyeBtn.type = "button";
-        eyeBtn.className = "chip-eye-btn";
-        eyeBtn.textContent = isVisible ? "숨김" : "표시";
-        eyeBtn.setAttribute("aria-label", `${s.meta.label} ${isVisible ? "숨기기" : "표시하기"}`);
-        eyeBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
+        chip.addEventListener("click", () => {
           if (compareState.visibleCodes.has(code)) {
             compareState.visibleCodes.delete(code);
             if (compareState.focusedCode === code) compareState.focusedCode = null;
@@ -2494,7 +2734,6 @@
           drawCompareCanvas();
         });
 
-        chip.append(mainBtn, eyeBtn);
         compareLegend.appendChild(chip);
       }
     }
@@ -2566,12 +2805,10 @@
       );
 
       if (compareState.dates.length === 0 || activeSeries.length === 0) {
-        compareEmpty.hidden = false;
         compareState.lastLayout = null;
         compareState.badgeBoxes = [];
         return;
       }
-      compareEmpty.hidden = true;
 
       let minVal = 0;
       let maxVal = 0;
@@ -2636,14 +2873,17 @@
         ctx.restore();
       }
 
-      // X축 날짜 라벨
+      // X축 날짜 라벨 (장기 범위는 YYYY-MM 표기)
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       ctx.fillStyle = axisText;
+      const spanDays = n > 1
+        ? (new Date(`${compareState.dates[n - 1]}T00:00:00Z`) - new Date(`${compareState.dates[0]}T00:00:00Z`)) / 86400000
+        : 0;
       const tickCount = Math.min(isNarrow ? 4 : 6, n);
       for (let t = 0; t < tickCount; t += 1) {
         const idx = tickCount === 1 ? 0 : Math.round((t / (tickCount - 1)) * (n - 1));
-        const dStr = compareState.dates[idx].slice(5); // MM-DD
+        const dStr = spanDays > 180 ? compareState.dates[idx].slice(0, 7) : compareState.dates[idx].slice(5);
         ctx.fillText(dStr, xAt(idx), padTop + plotH + 8);
       }
 
@@ -2763,8 +3003,16 @@
       compareState.badgeBoxes = badgeBoxes;
     }
 
+    function clearIndivOverlays() {
+      compareState.indivScrub = { code: null, index: null };
+      indivGrid.querySelectorAll(".indiv-scrub-pill").forEach((el) => {
+        el.hidden = true;
+      });
+    }
+
     function renderIndividualCharts() {
       const extras = getExtraSeries();
+      clearIndivOverlays();
       if (extras.length === 0) {
         indivPills.innerHTML = "";
         indivGrid.innerHTML = "";
@@ -2797,7 +3045,10 @@
       const cs = getComputedStyle(document.documentElement);
       const chartBg = cs.getPropertyValue("--chart-bg").trim() || "#ffffff";
       const gridColor = cs.getPropertyValue("--chart-grid").trim() || "#e2e8f0";
+      const zeroColor = cs.getPropertyValue("--chart-zero").trim() || "#64748b";
       const axisText = cs.getPropertyValue("--chart-axis-text").trim() || "#475569";
+
+      const redrawCallbacks = [];
 
       extras.forEach((s, idx) => {
         const card = document.createElement("div");
@@ -2808,7 +3059,7 @@
         head.className = "indiv-card-head";
         const title = document.createElement("span");
         title.className = "indiv-card-title";
-        title.textContent = `${s.meta.label} (${s.meta.code.toUpperCase()})`;
+        title.textContent = `${s.meta.label} (${shortCodeLabel(s.meta)})`;
         const val = document.createElement("span");
         val.className = "indiv-card-val";
         val.style.color = s.meta.color;
@@ -2819,18 +3070,26 @@
         const wrap = document.createElement("div");
         wrap.className = "indiv-canvas-wrap";
         const canvas = document.createElement("canvas");
-        wrap.appendChild(canvas);
+        const pill = document.createElement("div");
+        pill.className = "indiv-scrub-pill";
+        pill.hidden = true;
+        pill.setAttribute("aria-live", "polite");
+        wrap.append(canvas, pill);
         card.append(head, wrap);
         indivGrid.appendChild(card);
 
-        // 실제 레이아웃 크기 측정 후 HiDPI 그리기
-        requestAnimationFrame(() => {
+        let chartMetrics = null;
+        let isPointerDown = false;
+
+        const drawFrame = (scrubIdx) => {
           const rect = wrap.getBoundingClientRect();
           const width = Math.max(240, Math.floor(rect.width || 300));
           const height = Math.max(160, Math.floor(rect.height || 190));
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = Math.floor(width * dpr);
-          canvas.height = Math.floor(height * dpr);
+          if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+          }
 
           const ctx = canvas.getContext("2d");
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2839,11 +3098,13 @@
 
           const validVals = s.raw.filter((v) => v !== null && Number.isFinite(v));
           if (validVals.length === 0 || compareState.dates.length === 0) {
+            chartMetrics = null;
+            pill.hidden = true;
             ctx.fillStyle = axisText;
             ctx.font = "600 12px -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText("표시할 데이터 없음 (결측)", width / 2, height / 2);
+            ctx.fillText("데이터 없음", width / 2, height / 2);
             return;
           }
 
@@ -2859,13 +3120,14 @@
 
           const padL = 56;
           const padR = 14;
-          const padT = 12;
+          const padT = 26;
           const padB = 24;
           const plotW = Math.max(60, width - padL - padR);
           const plotH = Math.max(60, height - padT - padB);
           const n = compareState.dates.length;
           const xAt = (i) => (n <= 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW);
           const yAt = (v) => padT + ((maxV - v) / (maxV - minV)) * plotH;
+          chartMetrics = { width, height, padL, padT, plotW, plotH, n, minV, maxV, xAt, yAt };
 
           ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
           ctx.textBaseline = "middle";
@@ -2891,10 +3153,14 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
           ctx.fillStyle = axisText;
+          const spanDays = n > 1
+            ? (new Date(`${compareState.dates[n - 1]}T00:00:00Z`) - new Date(`${compareState.dates[0]}T00:00:00Z`)) / 86400000
+            : 0;
           const tCount = Math.min(4, n);
           for (let t = 0; t < tCount; t += 1) {
             const ti = tCount === 1 ? 0 : Math.round((t / (tCount - 1)) * (n - 1));
-            ctx.fillText(compareState.dates[ti].slice(5), xAt(ti), padT + plotH + 6);
+            const lbl = spanDays > 180 ? compareState.dates[ti].slice(0, 7) : compareState.dates[ti].slice(5);
+            ctx.fillText(lbl, xAt(ti), padT + plotH + 6);
           }
 
           ctx.strokeStyle = s.meta.color;
@@ -2917,7 +3183,96 @@
             }
           }
           ctx.stroke();
+
+          // 크로스헤어 + 포인트 마커 + 상단 다크 캡슐 (NaN/undefined/null 숨김)
+          if (scrubIdx !== null && scrubIdx >= 0 && scrubIdx < n) {
+            const rawV = s.raw[scrubIdx];
+            const pctV = s.pct[scrubIdx];
+            if (typeof rawV === "number" && Number.isFinite(rawV)) {
+              const sx = xAt(scrubIdx);
+              const sy = yAt(rawV);
+
+              ctx.save();
+              ctx.strokeStyle = zeroColor;
+              ctx.lineWidth = 1;
+              ctx.setLineDash([3, 3]);
+              ctx.beginPath();
+              ctx.moveTo(sx, padT);
+              ctx.lineTo(sx, padT + plotH);
+              ctx.stroke();
+              ctx.restore();
+
+              ctx.save();
+              ctx.fillStyle = s.meta.color;
+              ctx.beginPath();
+              ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.restore();
+
+              const dStr = compareState.dates[scrubIdx] || "";
+              const pctPart = typeof pctV === "number" && Number.isFinite(pctV) ? ` (${formatPct(pctV)})` : "";
+              pill.textContent = `${dStr} · ${shortCodeLabel(s.meta)} ${formatRawValue(rawV, s.meta)}${pctPart}`;
+              pill.hidden = false;
+
+              // 좌우 화면 경계 클램핑
+              const pw = pill.offsetWidth || 120;
+              const half = pw / 2;
+              const clampedX = Math.max(half + 6, Math.min(width - half - 6, sx));
+              pill.style.left = `${clampedX}px`;
+            } else {
+              pill.hidden = true;
+            }
+          } else {
+            pill.hidden = true;
+          }
+        };
+
+        const pickNearestX = (clientX) => {
+          if (!chartMetrics) return null;
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const { padL, plotW, n } = chartMetrics;
+          if (x < padL - HIT_RADIUS_PX || x > padL + plotW + HIT_RADIUS_PX) return null;
+          const ratio = n <= 1 ? 0 : Math.max(0, Math.min(1, (x - padL) / plotW));
+          return Math.max(0, Math.min(n - 1, Math.round(ratio * (n - 1))));
+        };
+
+        const updateScrub = (clientX) => {
+          const hitIdx = pickNearestX(clientX);
+          if (hitIdx === null) {
+            clearIndivOverlays();
+            redrawCallbacks.forEach((fn) => fn(null));
+            return;
+          }
+          compareState.indivScrub = { code: s.meta.code, index: hitIdx };
+          redrawCallbacks.forEach((fn) => fn(fn.code === s.meta.code ? hitIdx : null));
+        };
+
+        drawFrame.code = s.meta.code;
+        redrawCallbacks.push(drawFrame);
+
+        canvas.addEventListener("pointerdown", (e) => {
+          isPointerDown = true;
+          if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+          updateScrub(e.clientX);
         });
+        canvas.addEventListener("pointermove", (e) => {
+          if (!isPointerDown) return;
+          updateScrub(e.clientX);
+        });
+        canvas.addEventListener("pointerup", () => {
+          isPointerDown = false;
+        });
+        canvas.addEventListener("pointercancel", () => {
+          isPointerDown = false;
+          clearIndivOverlays();
+          redrawCallbacks.forEach((fn) => fn(null));
+        });
+
+        requestAnimationFrame(() => drawFrame(null));
       });
     }
 
@@ -2926,14 +3281,30 @@
       compareState.badgeBoxes = [];
       computeCompareSeries();
       const baseNote = compareState.dates.length > 0
-        ? `${compareState.dates[0]} ~ ${compareState.dates[compareState.dates.length - 1]} (${compareState.dates.length}건)`
-        : "표시할 기간 데이터 없음";
+        ? `${compareState.dates[0]} ~ ${compareState.dates[compareState.dates.length - 1]}`
+        : "";
       const extras = [];
-      if (compareState.configLoadWarn) extras.push(compareState.configLoadWarn);
-      if (compareState.activeTab === "integrated" && compareState.skippedZeroCodes.length > 0) {
-        extras.push(`기준값 0/결측 제외: ${compareState.skippedZeroCodes.join(", ")}`);
-      }
+      if (compareState.tenYearLoading) extras.push("10년치 불러오는 중");
+      if (compareState.tenYearError) extras.push(compareState.tenYearError);
       compareMetaNote.textContent = extras.length > 0 ? `${baseNote} · ${extras.join(" · ")}` : baseNote;
+
+      // 달력 범위 입력란 min/max 동기화
+      const allAsc = getSortedAscRecords();
+      if (allAsc.length > 0) {
+        const minDate = allAsc[0].date;
+        const maxDate = allAsc[allAsc.length - 1].date;
+        rangeStartNative.min = minDate;
+        rangeStartNative.max = maxDate;
+        rangeEndNative.min = minDate;
+        rangeEndNative.max = maxDate;
+        if (compareState.dates.length > 0 && rangePopover.hidden) {
+          rangeStartInput.value = compareState.dates[0];
+          rangeEndInput.value = compareState.dates[compareState.dates.length - 1];
+          rangeStartNative.value = compareState.dates[0];
+          rangeEndNative.value = compareState.dates[compareState.dates.length - 1];
+        }
+      }
+      rangePickerToggle.classList.toggle("active", compareState.period === "custom");
 
       const isIntegrated = compareState.activeTab === "integrated";
       compareIntegratedPanel.hidden = !isIntegrated;
@@ -2999,9 +3370,12 @@
       document.body.style.overflow = "hidden";
       compareState.scrubIndex = null;
       renderCompareChart();
+      ensureTenYearData();
     }
 
     function closeCompareModal() {
+      rangePopover.hidden = true;
+      rangePickerToggle.setAttribute("aria-expanded", "false");
       compareModal.hidden = true;
       document.body.style.overflow = "";
     }
@@ -3053,6 +3427,7 @@
       compareState.activeTab = nextTab;
       compareState.focusedCode = null;
       compareState.scrubIndex = null;
+      clearIndivOverlays();
       renderCompareChart();
     });
 
@@ -3107,12 +3482,147 @@
       const period = btn.getAttribute("data-period");
       if (!period) return;
       compareState.period = period;
+      compareState.customStart = null;
+      compareState.customEnd = null;
       compareState.scrubIndex = null;
+      rangePopover.hidden = true;
+      rangePickerToggle.setAttribute("aria-expanded", "false");
       comparePeriodBar.querySelectorAll(".period-btn").forEach((el) => {
         const active = el === btn;
         el.classList.toggle("active", active);
         el.setAttribute("aria-selected", String(active));
       });
+      renderCompareChart();
+    });
+
+    // 날짜 입력 자동 하이픈 보정 (YYYY-MM-DD)
+    function normalizeDateTyping(inputEl) {
+      const digits = inputEl.value.replace(/\D/g, "").slice(0, 8);
+      if (digits.length >= 7) {
+        inputEl.value = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
+      } else if (digits.length >= 5) {
+        inputEl.value = `${digits.slice(0, 4)}-${digits.slice(4, 6)}`;
+      } else {
+        inputEl.value = digits;
+      }
+    }
+
+    function isValidDateStr(val) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
+      const d = new Date(`${val}T00:00:00Z`);
+      return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === val;
+    }
+
+    function setRangeError(msg) {
+      if (!msg) {
+        rangeErrorMsg.hidden = true;
+        rangeErrorMsg.textContent = "";
+      } else {
+        rangeErrorMsg.hidden = false;
+        rangeErrorMsg.textContent = msg;
+      }
+    }
+
+    [rangeStartInput, rangeEndInput].forEach((el) => {
+      el.addEventListener("input", () => {
+        normalizeDateTyping(el);
+        setRangeError("");
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          rangeApplyBtn.click();
+        }
+      });
+    });
+
+    function openNativeDatePicker(nativeEl, textEl) {
+      if (isValidDateStr(textEl.value.trim())) {
+        nativeEl.value = textEl.value.trim();
+      }
+      if (typeof nativeEl.showPicker === "function") {
+        try {
+          nativeEl.showPicker();
+          return;
+        } catch (_err) {
+          // 일부 브라우저 fallback
+        }
+      }
+      nativeEl.focus();
+      nativeEl.click();
+    }
+
+    rangeStartCalBtn.addEventListener("click", () => openNativeDatePicker(rangeStartNative, rangeStartInput));
+    rangeEndCalBtn.addEventListener("click", () => openNativeDatePicker(rangeEndNative, rangeEndInput));
+
+    rangeStartNative.addEventListener("change", () => {
+      if (rangeStartNative.value) {
+        rangeStartInput.value = rangeStartNative.value;
+        setRangeError("");
+      }
+    });
+    rangeEndNative.addEventListener("change", () => {
+      if (rangeEndNative.value) {
+        rangeEndInput.value = rangeEndNative.value;
+        setRangeError("");
+      }
+    });
+
+    // 달력 날짜 범위 팝업 토글/적용/닫기
+    rangePickerToggle.addEventListener("click", () => {
+      const nextHidden = !rangePopover.hidden;
+      rangePopover.hidden = nextHidden;
+      rangePickerToggle.setAttribute("aria-expanded", String(!nextHidden));
+      setRangeError("");
+      if (!nextHidden && compareState.dates.length > 0) {
+        rangeStartInput.value = compareState.dates[0];
+        rangeEndInput.value = compareState.dates[compareState.dates.length - 1];
+        rangeStartNative.value = compareState.dates[0];
+        rangeEndNative.value = compareState.dates[compareState.dates.length - 1];
+      }
+    });
+
+    rangeResetBtn.addEventListener("click", () => {
+      setRangeError("");
+      rangePopover.hidden = true;
+      rangePickerToggle.setAttribute("aria-expanded", "false");
+    });
+
+    rangeApplyBtn.addEventListener("click", () => {
+      let s = rangeStartInput.value.trim();
+      let e = rangeEndInput.value.trim();
+      if (s && !isValidDateStr(s)) {
+        setRangeError("시작일 형식을 YYYY-MM-DD로 입력하세요.");
+        rangeStartInput.focus();
+        return;
+      }
+      if (e && !isValidDateStr(e)) {
+        setRangeError("종료일 형식을 YYYY-MM-DD로 입력하세요.");
+        rangeEndInput.focus();
+        return;
+      }
+      if (!s && !e) {
+        setRangeError("시작일 또는 종료일을 입력하세요.");
+        return;
+      }
+      if (s && e && s > e) {
+        const tmp = s;
+        s = e;
+        e = tmp;
+        rangeStartInput.value = s;
+        rangeEndInput.value = e;
+      }
+      setRangeError("");
+      compareState.customStart = s || null;
+      compareState.customEnd = e || null;
+      compareState.period = "custom";
+      compareState.scrubIndex = null;
+      comparePeriodBar.querySelectorAll(".period-btn").forEach((el) => {
+        el.classList.remove("active");
+        el.setAttribute("aria-selected", "false");
+      });
+      rangePopover.hidden = true;
+      rangePickerToggle.setAttribute("aria-expanded", "false");
       renderCompareChart();
     });
 
@@ -3148,6 +3658,7 @@
       const pt = getCanvasPoint(e);
       const moved = pointerDownPos ? Math.hypot(pt.x - pointerDownPos.x, pt.y - pointerDownPos.y) : 99;
       compareState.isDragging = false;
+      compareState.scrubIndex = null;
       pointerDownPos = null;
       if (moved < 10) {
         const hit = findNearestHit(pt.x, pt.y);
@@ -3157,14 +3668,17 @@
           compareState.focusedCode = null;
         }
         renderCompareLegend();
-        updateInspectBar();
-        drawCompareCanvas();
       }
+      updateInspectBar();
+      drawCompareCanvas();
     });
 
     compareCanvas.addEventListener("pointercancel", () => {
       compareState.isDragging = false;
+      compareState.scrubIndex = null;
       pointerDownPos = null;
+      updateInspectBar();
+      drawCompareCanvas();
     });
 
     window.addEventListener("resize", () => {
