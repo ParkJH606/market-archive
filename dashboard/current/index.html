@@ -22,7 +22,35 @@
       --err-text: #991b1b;
       --ok-bg: #dcfce7;
       --ok-text: #166534;
+      --surface-alt: #f8fafc;
+      --chart-bg: #ffffff;
+      --chart-grid: #e2e8f0;
+      --chart-zero: #64748b;
+      --chart-axis-text: #475569;
+      --overlay-bg: rgba(15, 23, 42, 0.55);
       --radius: 12px;
+    }
+
+    html[data-theme="night"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --border: #26334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fcd34d;
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --err-text: #fca5a5;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --ok-text: #86efac;
+      --surface-alt: #0f172a;
+      --chart-bg: #111827;
+      --chart-grid: rgba(148, 163, 184, 0.16);
+      --chart-zero: rgba(203, 213, 225, 0.55);
+      --chart-axis-text: #94a3b8;
+      --overlay-bg: rgba(2, 6, 23, 0.78);
     }
 
     * {
@@ -103,7 +131,7 @@
       margin: 10px 0 0;
       padding: 10px 12px;
       border-radius: 8px;
-      background: #f8fafc;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--muted);
       font-size: 14px;
@@ -174,7 +202,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
-      background: #f8fafc;
+      background: var(--surface-alt);
     }
 
     .calendar-head {
@@ -248,13 +276,13 @@
 
     .calendar-day.no-slide {
       border-color: #fdba74;
-      background: #fffbeb;
+      background: var(--warn-bg);
       color: var(--warn-text);
     }
 
     .calendar-day.no-slide:disabled {
       opacity: 0.72;
-      background: #fffbeb;
+      background: var(--warn-bg);
       border-color: #fed7aa;
     }
 
@@ -443,7 +471,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 10px;
-      background: #ffffff;
+      background: var(--surface-alt);
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -511,8 +539,8 @@
     }
 
     .metric-rating.neutral {
-      background: #f1f5f9;
-      color: #475569;
+      background: var(--surface-alt);
+      color: var(--muted);
     }
 
     .metric-rating.greed {
@@ -579,6 +607,364 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
+
+    /* 헤더 우측 그룹 및 Day/Night 테마 토글 */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      background: var(--surface-alt);
+      gap: 2px;
+    }
+
+    .theme-btn {
+      min-height: 30px;
+      padding: 2px 10px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 하단 누적 지표 비교 트리거 버튼 */
+    .compare-trigger-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #6366f1;
+      background: linear-gradient(90deg, #1d4ed8 0%, #6d28d9 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    html[data-theme="night"] .compare-trigger-btn {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.32) 0%, rgba(124, 58, 237, 0.38) 100%);
+      border-color: #8b5cf6;
+      color: #f8fafc;
+    }
+
+    .compare-trigger-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* 누적 지표 비교 반응형 모달/시트 */
+    .compare-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--overlay-bg);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .compare-modal[hidden] {
+      display: none !important;
+    }
+
+    .compare-dialog {
+      width: 100%;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 14px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (min-width: 720px) {
+      .compare-modal {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .compare-dialog {
+        max-width: 920px;
+        max-height: 90vh;
+        border-radius: 16px;
+        padding: 18px 20px 20px;
+      }
+    }
+
+    .compare-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .compare-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .compare-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .compare-close-x {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .compare-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .compare-period-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .period-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .period-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .compare-meta-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 차트 위 고정 헤더 바 (손가락 가림 방지) */
+    .compare-inspect-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .compare-inspect-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .inspect-item {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .inspect-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .inspect-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .compare-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--chart-bg);
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    @media (min-width: 720px) {
+      .compare-canvas-wrap {
+        height: 360px;
+      }
+    }
+
+    .compare-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .compare-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .compare-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .compare-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .compare-chip.hidden-series {
+      opacity: 0.42;
+      text-decoration: line-through;
+    }
+
+    .compare-chip.focused {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .compare-chip.dimmed {
+      opacity: 0.32;
+    }
+
+    .chip-main-btn {
+      min-height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .chip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .chip-pct {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
+    }
+
+    .chip-eye-btn {
+      min-height: 22px;
+      min-width: 22px;
+      padding: 0 3px;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .compare-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compare-csv-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid #3b82f6;
+      background: #4f7df3;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .compare-close-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -587,7 +973,13 @@
     <section class="panel" aria-label="날짜 선택">
       <div class="header-top">
         <h1>MarketArchive v0.1</h1>
-        <span id="statusBadge" class="badge">불러오는 중</span>
+        <div class="header-actions">
+          <div class="theme-toggle" role="group" aria-label="화면 테마 선택">
+            <button id="themeDayBtn" type="button" class="theme-btn" data-theme="day" aria-pressed="true">Day</button>
+            <button id="themeNightBtn" type="button" class="theme-btn" data-theme="night" aria-pressed="false">Night</button>
+          </div>
+          <span id="statusBadge" class="badge">불러오는 중</span>
+        </div>
       </div>
 
       <div class="date-controls">
@@ -656,7 +1048,70 @@
       </div>
       <div id="extraGrid" class="metrics-grid"></div>
     </section>
+
+    <!-- 누적 지표 비교 차트 진입 버튼 -->
+    <section class="panel" aria-label="누적 지표 비교">
+      <button id="openCompareBtn" type="button" class="compare-trigger-btn">
+        <span>누적 지표 비교 차트 열기</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+    </section>
   </main>
+
+  <!-- 누적 지표 비교 반응형 모달/시트 -->
+  <div id="compareModal" class="compare-modal" hidden role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="compare-dialog">
+      <div class="compare-header">
+        <div>
+          <h2 id="compareTitle" class="compare-title">누적 지표 비교 (수익률 추이)</h2>
+          <p class="compare-subtitle">지표별 누적 성과 대조 · 기준 시점 대비 % 변동</p>
+        </div>
+        <button id="closeCompareTopBtn" type="button" class="compare-close-x" aria-label="팝업 닫기">×</button>
+      </div>
+
+      <div class="compare-toolbar">
+        <div id="comparePeriodBar" class="compare-period-bar" role="tablist" aria-label="비교 기간 선택">
+          <button type="button" class="period-btn" data-period="1d" role="tab" aria-selected="false">1일</button>
+          <button type="button" class="period-btn active" data-period="1w" role="tab" aria-selected="true">1주</button>
+          <button type="button" class="period-btn" data-period="1m" role="tab" aria-selected="false">1개월</button>
+          <button type="button" class="period-btn" data-period="3m" role="tab" aria-selected="false">3개월</button>
+          <button type="button" class="period-btn" data-period="all" role="tab" aria-selected="false">전체</button>
+        </div>
+        <span id="compareMetaNote" class="compare-meta-note">기준 데이터 준비 중</span>
+      </div>
+
+      <div class="compare-inspect-bar" aria-live="polite">
+        <div class="inspect-item">
+          <span class="inspect-label">기준일</span>
+          <span id="inspectDate" class="inspect-value">-</span>
+        </div>
+        <div class="inspect-item">
+          <span class="inspect-label">선택 지표명</span>
+          <span id="inspectName" class="inspect-value">전체 보기</span>
+        </div>
+        <div class="inspect-item">
+          <span class="inspect-label">원본 수치</span>
+          <span id="inspectRaw" class="inspect-value">-</span>
+        </div>
+        <div class="inspect-item">
+          <span class="inspect-label">누적 변동률(%)</span>
+          <span id="inspectPct" class="inspect-value">-</span>
+        </div>
+      </div>
+
+      <div id="compareCanvasWrap" class="compare-canvas-wrap">
+        <canvas id="compareCanvas"></canvas>
+        <div id="compareEmpty" class="compare-empty" hidden>표시할 비교 데이터가 없습니다.</div>
+      </div>
+
+      <div id="compareLegend" class="compare-legend" aria-label="지표 범례 및 표시 토글"></div>
+
+      <div class="compare-actions">
+        <button id="exportCompareCsvBtn" type="button" class="compare-csv-btn">비교 데이터 내보내기 (CSV)</button>
+        <button id="closeCompareBottomBtn" type="button" class="compare-close-btn">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // 10종 지표 메타 정보 (길목지표 6종 + 추가지표 4종)
@@ -691,6 +1146,7 @@
     };
 
     const DATA_URL = "../../data/macro_history.json";
+    const INDICATORS_CONFIG_URL = "../../config/indicators.json";
     const ARCHIVE_BASE = "../../archive";
     const MAX_SLIDE_PROBE = 50;
 
@@ -1343,9 +1799,10 @@
     async function loadRealData() {
       try {
         const cacheBust = `?_=${Date.now()}`;
-        const [dataRes, manifestRes] = await Promise.all([
+        const [dataRes, manifestRes, configRes] = await Promise.all([
           fetch(`${DATA_URL}${cacheBust}`, { cache: "no-store" }),
-          fetch(`${MANIFEST_URL}${cacheBust}`, { cache: "no-store" }).catch(() => null)
+          fetch(`${MANIFEST_URL}${cacheBust}`, { cache: "no-store" }).catch(() => null),
+          fetch(`${INDICATORS_CONFIG_URL}${cacheBust}`, { cache: "no-store" }).catch(() => null)
         ]);
         if (!dataRes.ok) {
           throw new Error(`HTTP ${dataRes.status}`);
@@ -1354,6 +1811,12 @@
         state.slidesManifest = (manifestRes && manifestRes.ok)
           ? await manifestRes.json().catch(() => null)
           : null;
+        if (configRes && configRes.ok) {
+          const cfg = await configRes.json().catch(() => null);
+          applyIndicatorConfig(cfg);
+        } else {
+          compareState.configLoadWarn = "config/indicators.json을 불러오지 못해 기본 메타데이터로 표시합니다.";
+        }
         state.loadError = null;
       } catch (err) {
         state.realData = null;
@@ -1363,6 +1826,9 @@
           `start_dashboard.bat 실행 후 http://localhost:8000/dashboard/current/ 로 접속해 확인하세요.`;
       }
       applyActiveDataset();
+      if (!compareModal.hidden) {
+        renderCompareChart();
+      }
     }
 
     // 이벤트 연결
@@ -1452,8 +1918,14 @@
       }
     }, { passive: true });
 
-    // 키보드 좌/우 화살표 지원
+    // 키보드 좌/우 화살표 지원 (팝업 열림 시 ESC 닫기 우선)
     window.addEventListener("keydown", (e) => {
+      if (!compareModal.hidden) {
+        if (e.key === "Escape") {
+          closeCompareModal();
+        }
+        return;
+      }
       if (e.key === "ArrowLeft" && state.slideIndex > 0) {
         state.slideIndex -= 1;
         renderSlide();
@@ -1462,6 +1934,764 @@
         renderSlide();
       }
     });
+
+    // =========================================================================
+    // Day / Night 테마 토글 (localStorage 저장)
+    // =========================================================================
+    const THEME_STORAGE_KEY = "ma_theme";
+    const themeDayBtn = document.getElementById("themeDayBtn");
+    const themeNightBtn = document.getElementById("themeNightBtn");
+
+    function applyTheme(theme) {
+      const normalized = theme === "night" ? "night" : "day";
+      document.documentElement.setAttribute("data-theme", normalized);
+      themeDayBtn.classList.toggle("active", normalized === "day");
+      themeNightBtn.classList.toggle("active", normalized === "night");
+      themeDayBtn.setAttribute("aria-pressed", String(normalized === "day"));
+      themeNightBtn.setAttribute("aria-pressed", String(normalized === "night"));
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, normalized);
+      } catch (_err) {
+        // private 모드 등 저장 불가 환경 무시
+      }
+      if (!compareModal.hidden) {
+        drawCompareCanvas();
+      }
+    }
+
+    function initTheme() {
+      let saved = "day";
+      try {
+        const val = localStorage.getItem(THEME_STORAGE_KEY);
+        if (val === "night" || val === "day") saved = val;
+      } catch (_err) {
+        saved = "day";
+      }
+      applyTheme(saved);
+    }
+
+    themeDayBtn.addEventListener("click", () => applyTheme("day"));
+    themeNightBtn.addEventListener("click", () => applyTheme("night"));
+
+    // =========================================================================
+    // 누적 지표 비교 차트 팝업 (오프라인 HTML5 Canvas, config/indicators.json 연동)
+    // =========================================================================
+    const openCompareBtn = document.getElementById("openCompareBtn");
+    const compareModal = document.getElementById("compareModal");
+    const closeCompareTopBtn = document.getElementById("closeCompareTopBtn");
+    const closeCompareBottomBtn = document.getElementById("closeCompareBottomBtn");
+    const comparePeriodBar = document.getElementById("comparePeriodBar");
+    const compareMetaNote = document.getElementById("compareMetaNote");
+    const compareCanvasWrap = document.getElementById("compareCanvasWrap");
+    const compareCanvas = document.getElementById("compareCanvas");
+    const compareEmpty = document.getElementById("compareEmpty");
+    const compareLegend = document.getElementById("compareLegend");
+    const exportCompareCsvBtn = document.getElementById("exportCompareCsvBtn");
+    const inspectDateEl = document.getElementById("inspectDate");
+    const inspectNameEl = document.getElementById("inspectName");
+    const inspectRawEl = document.getElementById("inspectRaw");
+    const inspectPctEl = document.getElementById("inspectPct");
+
+    const HIT_RADIUS_PX = 18; // 요구 사양: hitRadius >= 16px
+    const compareState = {
+      period: "1w",
+      metaList: DEFAULT_INDICATORS.map((code) => ({
+        code,
+        label: INDICATOR_LABELS[code] || code.toUpperCase(),
+        unit: "",
+        ticker: code.toUpperCase(),
+        decimals: 2,
+        color: "#64748b"
+      })),
+      metaMap: {},
+      configLoadWarn: null,
+      visibleCodes: new Set(DEFAULT_INDICATORS),
+      focusedCode: null,
+      scrubIndex: null,
+      isDragging: false,
+      dates: [],
+      series: [],
+      lastLayout: null,
+      badgeBoxes: []
+    };
+
+    function rebuildMetaMap() {
+      const map = {};
+      for (const item of compareState.metaList) {
+        map[item.code] = item;
+      }
+      compareState.metaMap = map;
+    }
+    rebuildMetaMap();
+
+    function applyIndicatorConfig(cfg) {
+      if (!cfg || !Array.isArray(cfg.indicators) || cfg.indicators.length === 0) return;
+      compareState.metaList = cfg.indicators.map((item) => {
+        const code = String(item.code || "").toLowerCase();
+        return {
+          code,
+          label: item.label || INDICATOR_LABELS[code] || code.toUpperCase(),
+          unit: item.unit || "",
+          ticker: item.ticker || code.toUpperCase(),
+          decimals: Number.isFinite(Number(item.decimals)) ? Number(item.decimals) : 2,
+          color: item.color || "#64748b"
+        };
+      });
+      compareState.visibleCodes = new Set(compareState.metaList.map((m) => m.code));
+      compareState.configLoadWarn = null;
+      rebuildMetaMap();
+    }
+
+    function getSortedAscRecords() {
+      return [...state.records]
+        .filter((r) => r && r.date && r.metrics)
+        .sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function sliceRecordsByPeriod(ascRecords, period) {
+      if (ascRecords.length === 0) return [];
+      if (period === "all") return ascRecords;
+      if (period === "1d") {
+        return ascRecords.length >= 2 ? ascRecords.slice(-2) : ascRecords.slice(-1);
+      }
+      const latestStr = ascRecords[ascRecords.length - 1].date;
+      const latestDate = new Date(`${latestStr}T00:00:00Z`);
+      const daysMap = { "1w": 7, "1m": 31, "3m": 92 };
+      const days = daysMap[period] || 7;
+      const cutoff = new Date(latestDate.getTime() - days * 86400000);
+      const filtered = ascRecords.filter((r) => new Date(`${r.date}T00:00:00Z`) >= cutoff);
+      return filtered.length >= 2 ? filtered : ascRecords.slice(-Math.min(2, ascRecords.length));
+    }
+
+    function computeCompareSeries() {
+      const asc = getSortedAscRecords();
+      const sliced = sliceRecordsByPeriod(asc, compareState.period);
+      const dates = sliced.map((r) => r.date);
+      const series = [];
+
+      for (const meta of compareState.metaList) {
+        const rawPoints = sliced.map((r) => {
+          const v = r.metrics ? r.metrics[meta.code] : null;
+          return typeof v === "number" && Number.isFinite(v) ? v : null;
+        });
+
+        const firstIdx = rawPoints.findIndex((v) => v !== null && v !== 0);
+        if (firstIdx < 0) {
+          series.push({
+            meta,
+            raw: rawPoints,
+            pct: rawPoints.map(() => null),
+            firstIdx: -1,
+            lastIdx: -1,
+            firstPct: null,
+            lastPct: null
+          });
+          continue;
+        }
+
+        const base = rawPoints[firstIdx];
+        const absBase = Math.abs(base);
+        const pctPoints = rawPoints.map((v, idx) => {
+          if (idx < firstIdx || v === null) return null;
+          return ((v - base) / absBase) * 100;
+        });
+
+        let lastIdx = -1;
+        for (let i = pctPoints.length - 1; i >= 0; i -= 1) {
+          if (pctPoints[i] !== null) {
+            lastIdx = i;
+            break;
+          }
+        }
+
+        series.push({
+          meta,
+          raw: rawPoints,
+          pct: pctPoints,
+          firstIdx,
+          lastIdx,
+          firstPct: pctPoints[firstIdx],
+          lastPct: lastIdx >= 0 ? pctPoints[lastIdx] : null
+        });
+      }
+
+      compareState.dates = dates;
+      compareState.series = series;
+      if (compareState.scrubIndex !== null && compareState.scrubIndex >= dates.length) {
+        compareState.scrubIndex = dates.length > 0 ? dates.length - 1 : null;
+      }
+    }
+
+    function formatPct(val) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "-";
+      const sign = val > 0 ? "+" : "";
+      return `${sign}${val.toFixed(2)}%`;
+    }
+
+    function formatRawValue(val, meta) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "결측";
+      const dec = meta ? meta.decimals : 2;
+      const unit = meta && meta.unit ? ` ${meta.unit}` : "";
+      return `${val.toLocaleString("ko-KR", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${unit}`;
+    }
+
+    function shortBadgeText(meta, pctVal) {
+      const codeShort = meta.code.toUpperCase();
+      return `${meta.label.split(" (")[0]} ${codeShort} ${formatPct(pctVal)}`;
+    }
+
+    function updateInspectBar() {
+      const dates = compareState.dates;
+      if (dates.length === 0) {
+        inspectDateEl.textContent = "-";
+        inspectNameEl.textContent = "데이터 없음";
+        inspectRawEl.textContent = "-";
+        inspectPctEl.textContent = "-";
+        return;
+      }
+      const idx = compareState.scrubIndex !== null ? compareState.scrubIndex : dates.length - 1;
+      inspectDateEl.textContent = dates[idx] || "-";
+
+      const focusSeries = compareState.focusedCode
+        ? compareState.series.find((s) => s.meta.code === compareState.focusedCode)
+        : null;
+
+      if (focusSeries) {
+        inspectNameEl.textContent = `${focusSeries.meta.label} (${focusSeries.meta.code.toUpperCase()})`;
+        inspectRawEl.textContent = formatRawValue(focusSeries.raw[idx], focusSeries.meta);
+        inspectPctEl.textContent = formatPct(focusSeries.pct[idx]);
+        inspectPctEl.style.color = focusSeries.meta.color;
+      } else {
+        const visibleValid = compareState.series.filter(
+          (s) => compareState.visibleCodes.has(s.meta.code) && s.lastPct !== null
+        );
+        visibleValid.sort((a, b) => (b.lastPct ?? -Infinity) - (a.lastPct ?? -Infinity));
+        if (visibleValid.length > 0) {
+          const top = visibleValid[0];
+          inspectNameEl.textContent = `전체 (${visibleValid.length}종) · 선두: ${top.meta.label}`;
+          inspectRawEl.textContent = formatRawValue(top.raw[idx], top.meta);
+          inspectPctEl.textContent = formatPct(top.pct[idx]);
+          inspectPctEl.style.color = top.meta.color;
+        } else {
+          inspectNameEl.textContent = "표시 지표 없음";
+          inspectRawEl.textContent = "-";
+          inspectPctEl.textContent = "-";
+          inspectPctEl.style.color = "";
+        }
+      }
+    }
+
+    function renderCompareLegend() {
+      compareLegend.innerHTML = "";
+      const sorted = [...compareState.series].sort(
+        (a, b) => (b.lastPct ?? -999999) - (a.lastPct ?? -999999)
+      );
+
+      for (const s of sorted) {
+        const code = s.meta.code;
+        const isVisible = compareState.visibleCodes.has(code);
+        const isFocused = compareState.focusedCode === code;
+        const isDimmed = compareState.focusedCode !== null && !isFocused;
+
+        const chip = document.createElement("div");
+        chip.className = "compare-chip";
+        if (!isVisible) chip.classList.add("hidden-series");
+        if (isFocused) chip.classList.add("focused");
+        if (isDimmed && isVisible) chip.classList.add("dimmed");
+
+        const mainBtn = document.createElement("button");
+        mainBtn.type = "button";
+        mainBtn.className = "chip-main-btn";
+        mainBtn.title = "클릭하여 해당 지표 강조/해제";
+        const dot = document.createElement("span");
+        dot.className = "chip-dot";
+        dot.style.backgroundColor = s.meta.color;
+        const name = document.createElement("span");
+        name.textContent = s.meta.label.split(" (")[0];
+        const pctSpan = document.createElement("span");
+        pctSpan.className = "chip-pct";
+        pctSpan.style.color = isVisible ? s.meta.color : "";
+        pctSpan.textContent = s.lastPct !== null ? formatPct(s.lastPct) : "결측";
+        mainBtn.append(dot, name, pctSpan);
+
+        mainBtn.addEventListener("click", () => {
+          if (!compareState.visibleCodes.has(code)) {
+            compareState.visibleCodes.add(code);
+            compareState.focusedCode = code;
+          } else {
+            compareState.focusedCode = compareState.focusedCode === code ? null : code;
+          }
+          renderCompareLegend();
+          updateInspectBar();
+          drawCompareCanvas();
+        });
+
+        const eyeBtn = document.createElement("button");
+        eyeBtn.type = "button";
+        eyeBtn.className = "chip-eye-btn";
+        eyeBtn.textContent = isVisible ? "숨김" : "표시";
+        eyeBtn.setAttribute("aria-label", `${s.meta.label} ${isVisible ? "숨기기" : "표시하기"}`);
+        eyeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (compareState.visibleCodes.has(code)) {
+            compareState.visibleCodes.delete(code);
+            if (compareState.focusedCode === code) compareState.focusedCode = null;
+          } else {
+            compareState.visibleCodes.add(code);
+          }
+          renderCompareLegend();
+          updateInspectBar();
+          drawCompareCanvas();
+        });
+
+        chip.append(mainBtn, eyeBtn);
+        compareLegend.appendChild(chip);
+      }
+    }
+
+    function resolveBadgeCollisions(items, minY, maxY, minGap) {
+      if (items.length === 0) return [];
+      const sorted = [...items].sort((a, b) => a.targetY - b.targetY);
+      const placed = sorted.map((it) => ({ ...it, y: it.targetY }));
+      for (let i = 1; i < placed.length; i += 1) {
+        if (placed[i].y - placed[i - 1].y < minGap) {
+          placed[i].y = placed[i - 1].y + minGap;
+        }
+      }
+      if (placed[placed.length - 1].y > maxY) {
+        placed[placed.length - 1].y = maxY;
+        for (let i = placed.length - 2; i >= 0; i -= 1) {
+          if (placed[i + 1].y - placed[i].y < minGap) {
+            placed[i].y = placed[i + 1].y - minGap;
+          }
+        }
+      }
+      if (placed[0].y < minY) {
+        placed[0].y = minY;
+        for (let i = 1; i < placed.length; i += 1) {
+          if (placed[i].y - placed[i - 1].y < minGap) {
+            placed[i].y = placed[i - 1].y + minGap;
+          }
+        }
+      }
+      return placed;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawCompareCanvas() {
+      const rect = compareCanvasWrap.getBoundingClientRect();
+      const width = Math.max(280, Math.floor(rect.width));
+      const height = Math.max(220, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (compareCanvas.width !== Math.floor(width * dpr) || compareCanvas.height !== Math.floor(height * dpr)) {
+        compareCanvas.width = Math.floor(width * dpr);
+        compareCanvas.height = Math.floor(height * dpr);
+      }
+
+      const ctx = compareCanvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cs = getComputedStyle(document.documentElement);
+      const chartBg = cs.getPropertyValue("--chart-bg").trim() || "#ffffff";
+      const gridColor = cs.getPropertyValue("--chart-grid").trim() || "#e2e8f0";
+      const zeroColor = cs.getPropertyValue("--chart-zero").trim() || "#64748b";
+      const axisText = cs.getPropertyValue("--chart-axis-text").trim() || "#475569";
+
+      ctx.fillStyle = chartBg;
+      ctx.fillRect(0, 0, width, height);
+
+      const activeSeries = compareState.series.filter(
+        (s) => compareState.visibleCodes.has(s.meta.code) && s.lastIdx >= 0
+      );
+
+      if (compareState.dates.length === 0 || activeSeries.length === 0) {
+        compareEmpty.hidden = false;
+        compareState.lastLayout = null;
+        compareState.badgeBoxes = [];
+        return;
+      }
+      compareEmpty.hidden = true;
+
+      let minVal = 0;
+      let maxVal = 0;
+      for (const s of activeSeries) {
+        for (const v of s.pct) {
+          if (v === null) continue;
+          if (v < minVal) minVal = v;
+          if (v > maxVal) maxVal = v;
+        }
+      }
+      const span = Math.max(0.5, maxVal - minVal);
+      minVal -= span * 0.14;
+      maxVal += span * 0.14;
+
+      const isNarrow = width < 520;
+      const padLeft = isNarrow ? 48 : 58;
+      const padRight = isNarrow ? 50 : 62;
+      const padTop = 18;
+      const padBottom = 30;
+      const plotW = Math.max(80, width - padLeft - padRight);
+      const plotH = Math.max(80, height - padTop - padBottom);
+      const n = compareState.dates.length;
+
+      const xAt = (i) => (n <= 1 ? padLeft + plotW / 2 : padLeft + (i / (n - 1)) * plotW);
+      const yAt = (v) => padTop + ((maxVal - v) / (maxVal - minVal)) * plotH;
+
+      compareState.lastLayout = { padLeft, padRight, padTop, padBottom, plotW, plotH, n, minVal, maxVal };
+
+      // 가로 그리드 및 좌·우 Y축 눈금
+      const steps = 5;
+      ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i <= steps; i += 1) {
+        const val = minVal + ((maxVal - minVal) * i) / steps;
+        const y = yAt(val);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        const lbl = formatPct(val);
+        ctx.fillStyle = axisText;
+        ctx.textAlign = "right";
+        ctx.fillText(lbl, padLeft - 6, y);
+        ctx.textAlign = "left";
+        ctx.fillText(lbl, padLeft + plotW + 6, y);
+      }
+
+      // 0.00% 기준선 점선
+      const yZero = yAt(0);
+      if (yZero >= padTop && yZero <= padTop + plotH) {
+        ctx.save();
+        ctx.strokeStyle = zeroColor;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yZero);
+        ctx.lineTo(padLeft + plotW, yZero);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // X축 날짜 라벨
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = axisText;
+      const tickCount = Math.min(isNarrow ? 4 : 6, n);
+      for (let t = 0; t < tickCount; t += 1) {
+        const idx = tickCount === 1 ? 0 : Math.round((t / (tickCount - 1)) * (n - 1));
+        const dStr = compareState.dates[idx].slice(5); // MM-DD
+        ctx.fillText(dStr, xAt(idx), padTop + plotH + 8);
+      }
+
+      // 멀티 라인 그리기 (기본 2px, 강조 3px, 비강조 opacity 0.2)
+      const ordered = [...activeSeries].sort((a, b) => {
+        if (a.meta.code === compareState.focusedCode) return 1;
+        if (b.meta.code === compareState.focusedCode) return -1;
+        return 0;
+      });
+
+      for (const s of ordered) {
+        const isFocused = compareState.focusedCode === s.meta.code;
+        const hasFocus = compareState.focusedCode !== null;
+        ctx.save();
+        ctx.strokeStyle = s.meta.color;
+        ctx.lineWidth = isFocused ? 3 : 2;
+        ctx.globalAlpha = hasFocus ? (isFocused ? 1 : 0.2) : 0.95;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < n; i += 1) {
+          const val = s.pct[i];
+          if (val === null) {
+            started = false;
+            continue;
+          }
+          const x = xAt(i);
+          const y = yAt(val);
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 스크러빙 세로 가이드선 및 포인트 하이라이트
+      if (compareState.scrubIndex !== null && compareState.scrubIndex >= 0 && compareState.scrubIndex < n) {
+        const sx = xAt(compareState.scrubIndex);
+        ctx.save();
+        ctx.strokeStyle = zeroColor;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sx, padTop);
+        ctx.lineTo(sx, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        for (const s of ordered) {
+          const v = s.pct[compareState.scrubIndex];
+          if (v === null) continue;
+          const isFocused = compareState.focusedCode === s.meta.code;
+          const hasFocus = compareState.focusedCode !== null;
+          ctx.save();
+          ctx.globalAlpha = hasFocus ? (isFocused ? 1 : 0.25) : 1;
+          ctx.fillStyle = s.meta.color;
+          ctx.beginPath();
+          ctx.arc(sx, yAt(v), isFocused ? 5 : 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 좌·우 축 끝단 색상 배지 (충돌 방지 배치)
+      const ranked = [...activeSeries].sort((a, b) => (b.lastPct ?? -999) - (a.lastPct ?? -999));
+      const rightTargets = [];
+      const leftTargets = [];
+      ranked.forEach((s, idx) => {
+        const target = { s, targetY: yAt(s.lastPct ?? 0) };
+        if (idx % 2 === 0) {
+          rightTargets.push(target);
+        } else {
+          leftTargets.push(target);
+        }
+      });
+
+      const badgeH = 19;
+      const placedRight = resolveBadgeCollisions(rightTargets, padTop + 10, padTop + plotH - 10, badgeH + 3);
+      const placedLeft = resolveBadgeCollisions(leftTargets, padTop + 10, padTop + plotH - 10, badgeH + 3);
+      const badgeBoxes = [];
+
+      ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+      ctx.textBaseline = "middle";
+
+      const drawBadgeGroup = (group, side) => {
+        for (const item of group) {
+          const { s, y } = item;
+          const isFocused = compareState.focusedCode === s.meta.code;
+          const hasFocus = compareState.focusedCode !== null;
+          const text = shortBadgeText(s.meta, s.lastPct);
+          const tw = ctx.measureText(text).width;
+          const bw = Math.min(plotW * 0.62, tw + 12);
+          const bx = side === "right" ? padLeft + plotW - bw - 2 : padLeft + 2;
+          const by = y - badgeH / 2;
+
+          ctx.save();
+          ctx.globalAlpha = hasFocus ? (isFocused ? 1 : 0.25) : 0.94;
+          drawRoundedRect(ctx, bx, by, bw, badgeH, 5);
+          ctx.fillStyle = s.meta.color;
+          ctx.fill();
+          ctx.fillStyle = "#0b1120";
+          ctx.textAlign = "left";
+          ctx.fillText(text, bx + 6, y + 0.5, bw - 10);
+          ctx.restore();
+
+          badgeBoxes.push({ code: s.meta.code, x: bx, y: by, w: bw, h: badgeH });
+        }
+      };
+
+      drawBadgeGroup(placedRight, "right");
+      drawBadgeGroup(placedLeft, "left");
+      compareState.badgeBoxes = badgeBoxes;
+    }
+
+    function renderCompareChart() {
+      computeCompareSeries();
+      const rangeText = compareState.dates.length > 0
+        ? `${compareState.dates[0]} ~ ${compareState.dates[compareState.dates.length - 1]} (${compareState.dates.length}건)`
+        : "표시할 기간 데이터 없음";
+      compareMetaNote.textContent = compareState.configLoadWarn
+        ? `${rangeText} · ${compareState.configLoadWarn}`
+        : rangeText;
+      renderCompareLegend();
+      updateInspectBar();
+      drawCompareCanvas();
+    }
+
+    function getCanvasPoint(e) {
+      const rect = compareCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function findNearestHit(x, y) {
+      // 1순위: 좌·우 배지 클릭
+      for (let i = compareState.badgeBoxes.length - 1; i >= 0; i -= 1) {
+        const b = compareState.badgeBoxes[i];
+        if (x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4) {
+          return { code: b.code, index: compareState.dates.length - 1 };
+        }
+      }
+
+      const layout = compareState.lastLayout;
+      if (!layout) return null;
+      const { padLeft, padTop, plotW, plotH, n, minVal, maxVal } = layout;
+      const ratio = n <= 1 ? 0 : (x - padLeft) / plotW;
+      const nearestIdx = Math.max(0, Math.min(n - 1, Math.round(ratio * (n - 1))));
+      const xAt = (i) => (n <= 1 ? padLeft + plotW / 2 : padLeft + (i / (n - 1)) * plotW);
+      const yAt = (v) => padTop + ((maxVal - v) / (maxVal - minVal)) * plotH;
+
+      let bestCode = null;
+      let bestDist = Infinity;
+      for (const s of compareState.series) {
+        if (!compareState.visibleCodes.has(s.meta.code)) continue;
+        const v = s.pct[nearestIdx];
+        if (v === null) continue;
+        const dist = Math.hypot(x - xAt(nearestIdx), y - yAt(v));
+        if (dist <= HIT_RADIUS_PX && dist < bestDist) {
+          bestDist = dist;
+          bestCode = s.meta.code;
+        }
+      }
+      return bestCode ? { code: bestCode, index: nearestIdx } : { code: null, index: nearestIdx };
+    }
+
+    function openCompareModal() {
+      compareModal.hidden = false;
+      document.body.style.overflow = "hidden";
+      compareState.scrubIndex = null;
+      renderCompareChart();
+    }
+
+    function closeCompareModal() {
+      compareModal.hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    function exportCompareCsv() {
+      const dates = compareState.dates;
+      const active = compareState.series.filter((s) => compareState.visibleCodes.has(s.meta.code));
+      if (dates.length === 0 || active.length === 0) return;
+
+      const headers = ["date"];
+      for (const s of active) {
+        headers.push(`${s.meta.code}_raw`);
+        headers.push(`${s.meta.code}_pct`);
+      }
+
+      const rows = [headers.join(",")];
+      for (let i = 0; i < dates.length; i += 1) {
+        const cols = [dates[i]];
+        for (const s of active) {
+          cols.push(s.raw[i] === null ? "" : String(s.raw[i]));
+          cols.push(s.pct[i] === null ? "" : s.pct[i].toFixed(4));
+        }
+        rows.push(cols.join(","));
+      }
+
+      const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `market_archive_compare_${compareState.period}_${dates[dates.length - 1]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    openCompareBtn.addEventListener("click", openCompareModal);
+    closeCompareTopBtn.addEventListener("click", closeCompareModal);
+    closeCompareBottomBtn.addEventListener("click", closeCompareModal);
+    exportCompareCsvBtn.addEventListener("click", exportCompareCsv);
+
+    compareModal.addEventListener("click", (e) => {
+      if (e.target === compareModal) closeCompareModal();
+    });
+
+    comparePeriodBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".period-btn");
+      if (!btn) return;
+      const period = btn.getAttribute("data-period");
+      if (!period) return;
+      compareState.period = period;
+      compareState.scrubIndex = null;
+      comparePeriodBar.querySelectorAll(".period-btn").forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle("active", active);
+        el.setAttribute("aria-selected", String(active));
+      });
+      renderCompareChart();
+    });
+
+    // 포인터/터치 스크러빙 & Nearest 클릭 강조/빈 공간 복귀
+    let pointerDownPos = null;
+    compareCanvas.addEventListener("pointerdown", (e) => {
+      const pt = getCanvasPoint(e);
+      pointerDownPos = pt;
+      compareState.isDragging = true;
+      if (compareCanvas.setPointerCapture) {
+        compareCanvas.setPointerCapture(e.pointerId);
+      }
+      const hit = findNearestHit(pt.x, pt.y);
+      if (hit && hit.index !== null) {
+        compareState.scrubIndex = hit.index;
+        updateInspectBar();
+        drawCompareCanvas();
+      }
+    });
+
+    compareCanvas.addEventListener("pointermove", (e) => {
+      if (!compareState.isDragging) return;
+      const pt = getCanvasPoint(e);
+      const hit = findNearestHit(pt.x, pt.y);
+      if (hit && hit.index !== null) {
+        compareState.scrubIndex = hit.index;
+        updateInspectBar();
+        drawCompareCanvas();
+      }
+    });
+
+    compareCanvas.addEventListener("pointerup", (e) => {
+      const pt = getCanvasPoint(e);
+      const moved = pointerDownPos ? Math.hypot(pt.x - pointerDownPos.x, pt.y - pointerDownPos.y) : 99;
+      compareState.isDragging = false;
+      pointerDownPos = null;
+      if (moved < 10) {
+        const hit = findNearestHit(pt.x, pt.y);
+        if (hit && hit.code) {
+          compareState.focusedCode = compareState.focusedCode === hit.code ? null : hit.code;
+        } else {
+          compareState.focusedCode = null;
+        }
+        renderCompareLegend();
+        updateInspectBar();
+        drawCompareCanvas();
+      }
+    });
+
+    compareCanvas.addEventListener("pointercancel", () => {
+      compareState.isDragging = false;
+      pointerDownPos = null;
+    });
+
+    window.addEventListener("resize", () => {
+      if (!compareModal.hidden) {
+        drawCompareCanvas();
+      }
+    });
+
+    initTheme();
 
     loadRealData();
   </script>
