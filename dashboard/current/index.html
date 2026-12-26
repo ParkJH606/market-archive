@@ -439,6 +439,127 @@
       max-height: 75vh;
       object-fit: contain;
       background: #0f172a;
+      cursor: zoom-in;
+    }
+
+    /* 슬라이드 원본 확대 라이트박스 팝업 */
+    .slide-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(2, 6, 23, 0.96);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .slide-lightbox[hidden] {
+      display: none !important;
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      flex-shrink: 0;
+    }
+
+    .lightbox-counter {
+      color: #f1f5f9;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lightbox-close-btn {
+      min-height: 38px;
+      min-width: 38px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .lightbox-viewport {
+      flex: 1 1 auto;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .lightbox-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      will-change: transform;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .lightbox-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      background: rgba(15, 23, 42, 0.88);
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.92);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lightbox-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .lightbox-zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lightbox-zoom-btn {
+      min-height: 38px;
+      min-width: 38px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.92);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
     }
 
     .slide-placeholder {
@@ -1378,6 +1499,26 @@
       </div>
     </section>
 
+    <!-- 슬라이드 원본 확대 라이트박스 -->
+    <div id="slideLightbox" class="slide-lightbox" hidden role="dialog" aria-modal="true" aria-label="슬라이드 원본 확대 보기">
+      <div class="lightbox-top">
+        <span id="lightboxCounter" class="lightbox-counter">0 / 0</span>
+        <button id="lightboxCloseBtn" type="button" class="lightbox-close-btn" aria-label="확대 창 닫기">×</button>
+      </div>
+      <div id="lightboxViewport" class="lightbox-viewport">
+        <img id="lightboxImg" class="lightbox-img" alt="시황 슬라이드 확대 이미지">
+      </div>
+      <div class="lightbox-bottom">
+        <button id="lightboxPrevBtn" type="button" class="lightbox-btn">이전 장</button>
+        <div class="lightbox-zoom-group">
+          <button id="lightboxZoomOutBtn" type="button" class="lightbox-zoom-btn" aria-label="축소">-</button>
+          <button id="lightboxZoomResetBtn" type="button" class="lightbox-zoom-btn" aria-label="원본 크기 복귀">100%</button>
+          <button id="lightboxZoomInBtn" type="button" class="lightbox-zoom-btn" aria-label="확대">+</button>
+        </div>
+        <button id="lightboxNextBtn" type="button" class="lightbox-btn">다음 장</button>
+      </div>
+    </div>
+
     <!-- 길목지표 (6종) -->
     <section class="panel" aria-label="길목지표">
       <div class="section-head">
@@ -2270,18 +2411,30 @@
       });
     }
 
-    // 모바일 터치 스와이프 지원
+    // 모바일 터치 스와이프 & 탭 시 원본 확대 라이트박스 오픈
     let touchStartX = null;
+    let touchStartY = null;
+    let touchMoved = false;
     slideStage.addEventListener("touchstart", (e) => {
       if (e.changedTouches && e.changedTouches.length === 1) {
         touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+        touchMoved = false;
       }
+    }, { passive: true });
+
+    slideStage.addEventListener("touchmove", (e) => {
+      if (touchStartX === null || !e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+      const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+      if (dx > 10 || dy > 10) touchMoved = true;
     }, { passive: true });
 
     slideStage.addEventListener("touchend", (e) => {
       if (touchStartX === null || !e.changedTouches || e.changedTouches.length !== 1) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       touchStartX = null;
+      touchStartY = null;
       if (Math.abs(dx) < 40) return;
       if (dx < 0 && state.slideIndex < state.slides.length - 1) {
         state.slideIndex += 1;
@@ -2292,8 +2445,255 @@
       }
     }, { passive: true });
 
-    // 키보드 좌/우 화살표 지원 (팝업 열림 시 ESC 닫기 우선)
+    slideStage.addEventListener("click", (e) => {
+      if (touchMoved) {
+        touchMoved = false;
+        return;
+      }
+      if (e.target && e.target.tagName === "IMG" && state.slides.length > 0) {
+        openSlideLightbox();
+      }
+    });
+
+    // =========================================================================
+    // 슬라이드 원본 확대 라이트박스 (핀치·더블탭·드래그 패닝·휠·버튼)
+    // =========================================================================
+    const slideLightbox = document.getElementById("slideLightbox");
+    const lightboxCounter = document.getElementById("lightboxCounter");
+    const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
+    const lightboxViewport = document.getElementById("lightboxViewport");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxPrevBtn = document.getElementById("lightboxPrevBtn");
+    const lightboxNextBtn = document.getElementById("lightboxNextBtn");
+    const lightboxZoomOutBtn = document.getElementById("lightboxZoomOutBtn");
+    const lightboxZoomResetBtn = document.getElementById("lightboxZoomResetBtn");
+    const lightboxZoomInBtn = document.getElementById("lightboxZoomInBtn");
+
+    const lbState = {
+      scale: 1,
+      tx: 0,
+      ty: 0,
+      minScale: 1,
+      maxScale: 5,
+      lastTapTime: 0,
+      pinchStartDist: null,
+      pinchStartScale: 1,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartTx: 0,
+      dragStartTy: 0,
+      isDragging: false,
+      swipeStartX: null
+    };
+
+    function applyLightboxTransform() {
+      if (lbState.scale <= 1.001) {
+        lbState.scale = 1;
+        lbState.tx = 0;
+        lbState.ty = 0;
+      } else {
+        const vw = lightboxViewport.clientWidth || 360;
+        const vh = lightboxViewport.clientHeight || 480;
+        const maxTx = ((lbState.scale - 1) * vw) / 2;
+        const maxTy = ((lbState.scale - 1) * vh) / 2;
+        lbState.tx = Math.max(-maxTx, Math.min(maxTx, lbState.tx));
+        lbState.ty = Math.max(-maxTy, Math.min(maxTy, lbState.ty));
+      }
+      lightboxImg.style.transform = `translate3d(${lbState.tx}px, ${lbState.ty}px, 0) scale(${lbState.scale})`;
+      lightboxZoomResetBtn.textContent = `${Math.round(lbState.scale * 100)}%`;
+    }
+
+    function setLightboxScale(nextScale) {
+      lbState.scale = Math.max(lbState.minScale, Math.min(lbState.maxScale, nextScale));
+      applyLightboxTransform();
+    }
+
+    function updateLightboxSlide() {
+      const total = state.slides.length;
+      if (total === 0) {
+        closeSlideLightbox();
+        return;
+      }
+      state.slideIndex = Math.max(0, Math.min(total - 1, state.slideIndex));
+      const cur = state.slides[state.slideIndex];
+      lightboxImg.src = cur.src;
+      lightboxImg.alt = `${state.selectedDate} 시황 슬라이드 ${state.slideIndex + 1} 원본`;
+      lightboxCounter.textContent = `${state.slideIndex + 1} / ${total}`;
+      lightboxPrevBtn.disabled = state.slideIndex === 0;
+      lightboxNextBtn.disabled = state.slideIndex === total - 1;
+      lbState.scale = 1;
+      lbState.tx = 0;
+      lbState.ty = 0;
+      applyLightboxTransform();
+    }
+
+    function openSlideLightbox() {
+      if (state.slides.length === 0) return;
+      slideLightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+      updateLightboxSlide();
+    }
+
+    function closeSlideLightbox() {
+      slideLightbox.hidden = true;
+      document.body.style.overflow = "";
+      lbState.isDragging = false;
+      lbState.pinchStartDist = null;
+      lbState.swipeStartX = null;
+      lightboxViewport.classList.remove("dragging");
+    }
+
+    lightboxCloseBtn.addEventListener("click", closeSlideLightbox);
+    lightboxPrevBtn.addEventListener("click", () => {
+      if (state.slideIndex > 0) {
+        state.slideIndex -= 1;
+        renderSlide();
+        updateLightboxSlide();
+      }
+    });
+    lightboxNextBtn.addEventListener("click", () => {
+      if (state.slideIndex < state.slides.length - 1) {
+        state.slideIndex += 1;
+        renderSlide();
+        updateLightboxSlide();
+      }
+    });
+    lightboxZoomInBtn.addEventListener("click", () => setLightboxScale(lbState.scale + 0.5));
+    lightboxZoomOutBtn.addEventListener("click", () => setLightboxScale(lbState.scale - 0.5));
+    lightboxZoomResetBtn.addEventListener("click", () => setLightboxScale(1));
+
+    // 배경 클릭 시 닫기 (1배율 상태에서 이미지 외 영역)
+    lightboxViewport.addEventListener("click", (e) => {
+      if (e.target === lightboxViewport && lbState.scale <= 1.01) {
+        closeSlideLightbox();
+      }
+    });
+
+    // 더블클릭 토글 (데스크톱)
+    lightboxViewport.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      setLightboxScale(lbState.scale > 1.2 ? 1 : 2.5);
+    });
+
+    // 마우스 휠 확대/축소
+    lightboxViewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.25 : -0.25;
+      setLightboxScale(lbState.scale + delta);
+    }, { passive: false });
+
+    // 터치 핀치 줌 / 더블탭 / 패닝 / 1x 좌우 스와이프
+    const touchDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+    lightboxViewport.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        lbState.pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+        lbState.pinchStartScale = lbState.scale;
+        lbState.isDragging = false;
+        lbState.swipeStartX = null;
+        return;
+      }
+      if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lbState.lastTapTime < 280) {
+          lbState.lastTapTime = 0;
+          setLightboxScale(lbState.scale > 1.2 ? 1 : 2.5);
+          return;
+        }
+        lbState.lastTapTime = now;
+        if (lbState.scale > 1.01) {
+          lbState.isDragging = true;
+          lbState.dragStartX = e.touches[0].clientX;
+          lbState.dragStartY = e.touches[0].clientY;
+          lbState.dragStartTx = lbState.tx;
+          lbState.dragStartTy = lbState.ty;
+        } else {
+          lbState.swipeStartX = e.touches[0].clientX;
+        }
+      }
+    }, { passive: false });
+
+    lightboxViewport.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && lbState.pinchStartDist) {
+        e.preventDefault();
+        const ratio = touchDist(e.touches[0], e.touches[1]) / lbState.pinchStartDist;
+        setLightboxScale(lbState.pinchStartScale * ratio);
+        return;
+      }
+      if (e.touches.length === 1 && lbState.isDragging) {
+        e.preventDefault();
+        lbState.tx = lbState.dragStartTx + (e.touches[0].clientX - lbState.dragStartX);
+        lbState.ty = lbState.dragStartTy + (e.touches[0].clientY - lbState.dragStartY);
+        applyLightboxTransform();
+      }
+    }, { passive: false });
+
+    lightboxViewport.addEventListener("touchend", (e) => {
+      if (e.touches.length < 2) lbState.pinchStartDist = null;
+      if (lbState.isDragging && e.touches.length === 0) {
+        lbState.isDragging = false;
+      } else if (lbState.swipeStartX !== null && e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - lbState.swipeStartX;
+        lbState.swipeStartX = null;
+        if (Math.abs(dx) > 45) {
+          if (dx < 0 && state.slideIndex < state.slides.length - 1) {
+            state.slideIndex += 1;
+            renderSlide();
+            updateLightboxSlide();
+          } else if (dx > 0 && state.slideIndex > 0) {
+            state.slideIndex -= 1;
+            renderSlide();
+            updateLightboxSlide();
+          }
+        }
+      }
+    }, { passive: true });
+
+    // 마우스 드래그 패닝 (확대 시)
+    let mouseDragging = false;
+    lightboxViewport.addEventListener("mousedown", (e) => {
+      if (lbState.scale <= 1.01) return;
+      mouseDragging = true;
+      lightboxViewport.classList.add("dragging");
+      lbState.dragStartX = e.clientX;
+      lbState.dragStartY = e.clientY;
+      lbState.dragStartTx = lbState.tx;
+      lbState.dragStartTy = lbState.ty;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!mouseDragging) return;
+      lbState.tx = lbState.dragStartTx + (e.clientX - lbState.dragStartX);
+      lbState.ty = lbState.dragStartTy + (e.clientY - lbState.dragStartY);
+      applyLightboxTransform();
+    });
+    window.addEventListener("mouseup", () => {
+      if (!mouseDragging) return;
+      mouseDragging = false;
+      lightboxViewport.classList.remove("dragging");
+    });
+
+    // 키보드 좌/우 화살표 지원 (라이트박스/비교팝업 열림 시 ESC 닫기 우선)
     window.addEventListener("keydown", (e) => {
+      if (!slideLightbox.hidden) {
+        if (e.key === "Escape") {
+          closeSlideLightbox();
+        } else if (e.key === "ArrowLeft" && state.slideIndex > 0) {
+          state.slideIndex -= 1;
+          renderSlide();
+          updateLightboxSlide();
+        } else if (e.key === "ArrowRight" && state.slideIndex < state.slides.length - 1) {
+          state.slideIndex += 1;
+          renderSlide();
+          updateLightboxSlide();
+        } else if (e.key === "+" || e.key === "=") {
+          setLightboxScale(lbState.scale + 0.5);
+        } else if (e.key === "-") {
+          setLightboxScale(lbState.scale - 0.5);
+        } else if (e.key === "0") {
+          setLightboxScale(1);
+        }
+        return;
+      }
       if (!compareModal.hidden) {
         if (e.key === "Escape") {
           closeCompareModal();
