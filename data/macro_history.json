@@ -10834,6 +10834,114 @@
           "is_ffill": false
         }
       }
+    },
+    {
+      "date": "2026-12-30",
+      "as_of_date": "2026-12-29",
+      "snapshot_at": "2026-12-30 10:44:22 KST",
+      "missing": 0,
+      "metrics": {
+        "us10y": 5.064,
+        "dxy": 106.82,
+        "wti": 78.52,
+        "gold": 3559.3,
+        "spx": 7393.4,
+        "hyg": 76.29,
+        "btc": 48965.03,
+        "vix": 15.55,
+        "fear_greed": 49.2,
+        "move": 89.14
+      },
+      "status_flags": {
+        "us10y": "정상",
+        "dxy": "정상",
+        "wti": "정상",
+        "gold": "정상",
+        "spx": "정상",
+        "hyg": "정상",
+        "btc": "정상",
+        "vix": "정상",
+        "fear_greed": "정상",
+        "move": "정상"
+      },
+      "flags": {},
+      "changes": {
+        "us10y": 0.028,
+        "dxy": 0.39,
+        "wti": -1.71,
+        "gold": -1.22,
+        "spx": -0.34,
+        "hyg": -0.1,
+        "btc": -0.55,
+        "vix": 0.78,
+        "fear_greed": -3.1,
+        "move": 0.51
+      },
+      "as_of_dates": {
+        "us10y": "2026-12-29",
+        "dxy": "2026-12-29",
+        "wti": "2026-12-29",
+        "gold": "2026-12-29",
+        "spx": "2026-12-29",
+        "hyg": "2026-12-28",
+        "btc": "2026-12-28",
+        "vix": "2026-12-29",
+        "fear_greed": "2026-12-29",
+        "move": "2026-12-29"
+      },
+      "meta": {
+        "us10y": {
+          "close_date": "2026-12-29",
+          "source": "yfinance",
+          "is_ffill": false
+        },
+        "dxy": {
+          "close_date": "2026-12-29",
+          "source": "yfinance",
+          "is_ffill": false
+        },
+        "wti": {
+          "close_date": "2026-12-29",
+          "source": "yfinance",
+          "is_ffill": false
+        },
+        "gold": {
+          "close_date": "2026-12-29",
+          "source": "yfinance",
+          "is_ffill": false
+        },
+        "spx": {
+          "close_date": "2026-12-29",
+          "source": "yfinance",
+          "is_ffill": false
+        },
+        "hyg": {
+          "close_date": "2026-12-28",
+          "source": "yfinance",
+          "is_ffill": true
+        },
+        "btc": {
+          "close_date": "2026-12-28",
+          "source": "yfinance",
+          "is_ffill": true
+        },
+        "vix": {
+          "close_date": "2026-12-29",
+          "source": "yfinance",
+          "is_ffill": false
+        },
+        "fear_greed": {
+          "close_date": "2026-12-29",
+          "source": "cnn",
+          "is_ffill": false,
+          "rating": "neutral"
+        },
+        "move": {
+          "close_date": "2026-12-29",
+          "source": "yfinance",
+          "is_ffill": false
+        }
+      }
     }
   ],
   "2026-09-22": {
@@ -21652,6 +21760,114 @@
       },
       "move": {
         "close_date": "2026-12-28",
+        "source": "yfinance",
+        "is_ffill": false
+      }
+    }
+  },
+  "2026-12-30": {
+    "date": "2026-12-30",
+    "as_of_date": "2026-12-29",
+    "snapshot_at": "2026-12-30 10:44:22 KST",
+    "missing": 0,
+    "metrics": {
+      "us10y": 5.064,
+      "dxy": 106.82,
+      "wti": 78.52,
+      "gold": 3559.3,
+      "spx": 7393.4,
+      "hyg": 76.29,
+      "btc": 48965.03,
+      "vix": 15.55,
+      "fear_greed": 49.2,
+      "move": 89.14
+    },
+    "status_flags": {
+      "us10y": "정상",
+      "dxy": "정상",
+      "wti": "정상",
+      "gold": "정상",
+      "spx": "정상",
+      "hyg": "정상",
+      "btc": "정상",
+      "vix": "정상",
+      "fear_greed": "정상",
+      "move": "정상"
+    },
+    "flags": {},
+    "changes": {
+      "us10y": 0.028,
+      "dxy": 0.39,
+      "wti": -1.71,
+      "gold": -1.22,
+      "spx": -0.34,
+      "hyg": -0.1,
+      "btc": -0.55,
+      "vix": 0.78,
+      "fear_greed": -3.1,
+      "move": 0.51
+    },
+    "as_of_dates": {
+      "us10y": "2026-12-29",
+      "dxy": "2026-12-29",
+      "wti": "2026-12-29",
+      "gold": "2026-12-29",
+      "spx": "2026-12-29",
+      "hyg": "2026-12-28",
+      "btc": "2026-12-28",
+      "vix": "2026-12-29",
+      "fear_greed": "2026-12-29",
+      "move": "2026-12-29"
+    },
+    "meta": {
+      "us10y": {
+        "close_date": "2026-12-29",
+        "source": "yfinance",
+        "is_ffill": false
+      },
+      "dxy": {
+        "close_date": "2026-12-29",
+        "source": "yfinance",
+        "is_ffill": false
+      },
+      "wti": {
+        "close_date": "2026-12-29",
+        "source": "yfinance",
+        "is_ffill": false
+      },
+      "gold": {
+        "close_date": "2026-12-29",
+        "source": "yfinance",
+        "is_ffill": false
+      },
+      "spx": {
+        "close_date": "2026-12-29",
+        "source": "yfinance",
+        "is_ffill": false
+      },
+      "hyg": {
+        "close_date": "2026-12-28",
+        "source": "yfinance",
+        "is_ffill": true
+      },
+      "btc": {
+        "close_date": "2026-12-28",
+        "source": "yfinance",
+        "is_ffill": true
+      },
+      "vix": {
+        "close_date": "2026-12-29",
+        "source": "yfinance",
+        "is_ffill": false
+      },
+      "fear_greed": {
+        "close_date": "2026-12-29",
+        "source": "cnn",
+        "is_ffill": false,
+        "rating": "neutral"
+      },
+      "move": {
+        "close_date": "2026-12-29",
         "source": "yfinance",
         "is_ffill": false
       }
