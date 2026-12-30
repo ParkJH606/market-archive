@@ -12,11 +12,11 @@ for /f "delims=" %%r in ('git remote') do set "HAS_REMOTE=1"
 echo [1/4] Sync latest remote changes before run
 if defined HAS_REMOTE (
     if not exist logs mkdir logs
-    git pull --rebase origin main > logs\_git_pull_pre.tmp 2>&1
+    git pull --rebase --autostash origin main > logs\_git_pull_pre.tmp 2>&1
     if errorlevel 1 (
-        echo [ERROR] Pre-run git pull --rebase origin main failed. Aborting rebase.
+        echo [ERROR] Pre-run git pull --rebase --autostash origin main failed. Aborting rebase.
         type logs\_git_pull_pre.tmp
-        echo [%DATE% %TIME%] [ERROR] Pre-run git pull --rebase origin main failed >> logs\daily_run.log
+        echo [%DATE% %TIME%] [ERROR] Pre-run git pull --rebase --autostash origin main failed >> logs\daily_run.log
         type logs\_git_pull_pre.tmp >> logs\daily_run.log
         del /q logs\_git_pull_pre.tmp >nul 2>&1
         git rebase --abort >> logs\daily_run.log 2>&1
@@ -80,11 +80,11 @@ if "%AHEAD_COUNT%"=="0" (
 )
 
 if not exist logs mkdir logs
-git pull --rebase origin main > logs\_git_pull_post.tmp 2>&1
+git pull --rebase --autostash origin main > logs\_git_pull_post.tmp 2>&1
 if errorlevel 1 (
-    echo [ERROR] Pre-push git pull --rebase origin main failed. Aborting rebase.
+    echo [ERROR] Pre-push git pull --rebase --autostash origin main failed. Aborting rebase.
     type logs\_git_pull_post.tmp
-    echo [%DATE% %TIME%] [ERROR] Pre-push git pull --rebase origin main failed >> logs\daily_run.log
+    echo [%DATE% %TIME%] [ERROR] Pre-push git pull --rebase --autostash origin main failed >> logs\daily_run.log
     type logs\_git_pull_post.tmp >> logs\daily_run.log
     del /q logs\_git_pull_post.tmp >nul 2>&1
     git rebase --abort >> logs\daily_run.log 2>&1
